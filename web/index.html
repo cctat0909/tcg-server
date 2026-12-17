@@ -11,6 +11,7 @@
     <div class="brand">⚔️ TCG CHRONICLES <span class="badge">官方網站</span></div>
     <nav class="nav-tabs">
       <button class="tab-btn active" data-tab="member">會員中心 / 戰績</button>
+      <button class="tab-btn" data-tab="google">Google 綁定</button>
       <button class="tab-btn" data-tab="cards">卡片圖鑑 (160)</button>
       <button class="tab-btn" data-tab="admin" id="navAdminBtn">管理者後台</button>
     </nav>
@@ -90,6 +91,38 @@
         <div class="btn-row">
           <button id="goAdminTabBtn" class="btn primary">前往管理者後台</button>
           <button id="adminLogoutBtn1" class="btn secondary">登出</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 分頁：Google 雙向綁定中心 -->
+    <section id="tab-google" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>🔗 Google 帳號登入並綁定遊戲 UID</h2>
+          <p class="hint">
+            1. 輸入您的 Google 信箱完成驗證。<br/>
+            2. 輸入 Unity 遊戲大廳左上角顯示的 <b>UID</b>（例如 <code>UID-100001</code>）。<br/>
+            3. 送出後請到 Unity 遊戲大廳點擊「<b>確認綁定</b>」即完成雙向綁定！
+          </p>
+          <form id="googleBindForm">
+            <label>Google 信箱<input type="email" id="googleEmailInput" required placeholder="yourname@gmail.com" /></label>
+            <label>遊戲 UID<input type="text" id="googleUidInput" required placeholder="例如：UID-100001" /></label>
+            <button type="submit" class="btn primary full">發送 Google 綁定請求至遊戲大廳</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>📋 查詢與解除 Google 綁定</h2>
+          <p class="hint">官網端與 Unity 遊戲大廳**雙方皆可隨時解除綁定**。</p>
+          <div class="filter-bar">
+            <input type="text" id="googleCheckUid" placeholder="輸入遊戲 UID（例如 UID-100001）" />
+            <button id="googleCheckBtn" class="btn secondary">查詢狀態</button>
+          </div>
+          <div id="googleStatusBox" class="quest-item" style="flex-direction:column; align-items:flex-start;">
+            <div><strong>目前狀態：</strong><span id="googleStatusText">尚未查詢</span></div>
+            <button id="googleUnbindBtn" class="btn danger sm hidden" style="margin-top:8px;">解除 Google 綁定</button>
+          </div>
         </div>
       </div>
     </section>

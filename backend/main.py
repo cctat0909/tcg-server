@@ -71,6 +71,20 @@ class GachaDrawRequest(BaseModel):
     count: int = 1  # 1 or 10
 
 
+class GoogleBindRequest(BaseModel):
+    uid: str
+    google_email: str
+
+
+class GoogleConfirmRequest(BaseModel):
+    uid: str
+    accept: bool = True
+
+
+class GoogleUnbindRequest(BaseModel):
+    uid: str
+
+
 def get_current_member(authorization: Optional[str]) -> Dict[str, Any]:
     if not authorization or not authorization.startswith("Bearer "):
         raise HTTPException(status_code=401, detail="尚未登入，請先登入會員。")
@@ -408,6 +422,105 @@ def get_cards():
         return {"cards": []}
     with open(CARDS_CATALOG_PATH, "r", encoding="utf-8") as f:
         return {"cards": json.load(f)}
+
+
+@app.post("/api/google/request-bind")
+def google_request_bind(req: GoogleBindRequest):
+    """官網端以 Google 登入後輸入遊戲 UID，送出待遊戲大廳確認的綁定請求。"""
+    uid = req.uid.strip().upper()
+    email = req.google_email.strip().lower()
+    if not uid or "@" not in email:
+        raise HTTPException(status_code=400, detail="請輸入正確的遊戲 UID 與 Google 信箱。")
+
+    conn = get_conn()
+    member = conn.execute("SELECT * FROM members WHERE UPPER(uid) = ?", (uid,)).fetchone()
+    if not member:
+        conn.close()
+        raise HTTPException(status_code=404, detail=f"找不到遊戲 UID：{uid}")
+
+    if member["google_email"]:
+        conn.close()
+        raise HTTPException(status_code=409, detail=f"此 UID 已綁定 {member['google_email']}，請先解除綁定。")
+
+    conn.execute("UPDATE members SET pending_google_email = ? WHERE id = ?", (email, member["id"]))
+    conn.commit()
+    conn.close()
+    return {
+        "message": f"已送出綁定請求至遊戲大廳（{uid}）！請於 Unity 遊戲大廳點擊確認綁定。",
+        "uid": member["uid"],
+        "pending_google_email": email,
+    }
+
+
+@app.get("/api/google/status")
+def google_bind_status(uid: str = Query(..., description="遊戲 UID")):
+    """供官網與 Unity 遊戲大廳查詢目前 Google 綁定與待確認狀態。"""
+    conn = get_conn()
+    member = conn.execute("SELECT uid, name, google_email, pending_google_email FROM members WHERE UPPER(uid) = ?", (uid.strip().upper(),)).fetchone()
+    conn.close()
+    if not member:
+        raise HTTPException(status_code=404, detail=f"找不到遊戲 UID：{uid}")
+    return {
+        "uid": member["uid"],
+        "name": member["name"],
+        "google_email": member["google_email"] or "",
+        "pending_google_email": member["pending_google_email"] or "",
+    }
+
+
+@app.post("/api/google/confirm")
+def google_confirm_bind(req: GoogleConfirmRequest):
+    """由 Unity 遊戲大廳確認（同意或拒絕）來自官網的 Google 綁定請求。"""
+    uid = req.uid.strip().upper()
+    conn = get_conn()
+    member = conn.execute("SELECT * FROM members WHERE UPPER(uid) = ?", (uid,)).fetchone()
+    if not member:
+        conn.close()
+        raise HTTPException(status_code=404, detail=f"找不到遊戲 UID：{uid}")
+
+    pending = member["pending_google_email"] or ""
+    if not pending:
+        conn.close()
+        raise HTTPException(status_code=400, detail="目前沒有待確認的 Google 綁定請求。")
+
+    if req.accept:
+        conn.execute(
+            "UPDATE members SET google_email = ?, pending_google_email = '' WHERE id = ?",
+            (pending, member["id"]),
+        )
+        msg = f"已成功綁定 Google 帳號：{pending}"
+    else:
+        conn.execute("UPDATE members SET pending_google_email = '' WHERE id = ?", (member["id"],))
+        msg = "已拒絕該筆 Google 綁定請求。"
+
+    conn.commit()
+    updated = conn.execute("SELECT uid, google_email, pending_google_email FROM members WHERE id = ?", (member["id"],)).fetchone()
+    conn.close()
+    return {
+        "message": msg,
+        "uid": updated["uid"],
+        "google_email": updated["google_email"] or "",
+        "pending_google_email": updated["pending_google_email"] or "",
+    }
+
+
+@app.post("/api/google/unbind")
+def google_unbind(req: GoogleUnbindRequest):
+    """官網端與 Unity 遊戲大廳雙方皆可呼叫此 API 解除 Google 綁定。"""
+    uid = req.uid.strip().upper()
+    conn = get_conn()
+    member = conn.execute("SELECT * FROM members WHERE UPPER(uid) = ?", (uid,)).fetchone()
+    if not member:
+        conn.close()
+        raise HTTPException(status_code=404, detail=f"找不到遊戲 UID：{uid}")
+
+    conn.execute(
+        "UPDATE members SET google_email = '', pending_google_email = '' WHERE id = ?",
+        (member["id"],),
+    )
+    conn.commit()
+    conn.close()
+    return {"message": f"已解除 {member['uid']} 的 Google 帳號綁定。", "uid": member["uid"]}
 
 
 @app.get("/api/collection")

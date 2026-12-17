@@ -74,10 +74,14 @@ def init_db() -> None:
         """
     )
 
-    # 舊資料庫相容補欄位：special_currency
+    # 舊資料庫相容補欄位：special_currency / google_email / pending_google_email
     cols = [r["name"] for r in cur.execute("PRAGMA table_info(members)").fetchall()]
     if "special_currency" not in cols:
         cur.execute("ALTER TABLE members ADD COLUMN special_currency INTEGER NOT NULL DEFAULT 1000")
+    if "google_email" not in cols:
+        cur.execute("ALTER TABLE members ADD COLUMN google_email TEXT NOT NULL DEFAULT ''")
+    if "pending_google_email" not in cols:
+        cur.execute("ALTER TABLE members ADD COLUMN pending_google_email TEXT NOT NULL DEFAULT ''")
 
     cur.execute(
         """
@@ -176,6 +180,8 @@ def member_to_dict(row: sqlite3.Row, include_password: bool = False) -> Dict[str
         "win_rate": win_rate,
         "currency": int(row["currency"]),
         "special_currency": int(row["special_currency"]) if "special_currency" in row.keys() else 1000,
+        "google_email": row["google_email"] if "google_email" in row.keys() else "",
+        "pending_google_email": row["pending_google_email"] if "pending_google_email" in row.keys() else "",
         "created_at": row["created_at"],
     }
     if include_password:

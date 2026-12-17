@@ -292,6 +292,56 @@ $("cardSearch").addEventListener("input", renderCards);
 $("cardPackFilter").addEventListener("change", renderCards);
 $("cardCatFilter").addEventListener("change", renderCards);
 
+// Google 帳號雙向綁定
+$("googleBindForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const email = $("googleEmailInput").value.trim();
+  const uid = $("googleUidInput").value.trim();
+  try {
+    const res = await api("/api/google/request-bind", {
+      method: "POST",
+      body: JSON.stringify({ uid, google_email: email }),
+    });
+    showToast(res.message);
+    $("googleCheckUid").value = res.uid;
+    checkGoogleStatus(res.uid);
+  } catch (err) { showToast(err.message, true); }
+});
+
+async function checkGoogleStatus(uid) {
+  if (!uid) return;
+  try {
+    const res = await api(`/api/google/status?uid=${encodeURIComponent(uid)}`);
+    const unbindBtn = $("googleUnbindBtn");
+    if (res.google_email) {
+      $("googleStatusText").textContent = `✅ 已綁定 Google：${res.google_email}（玩家：${res.name}）`;
+      unbindBtn.classList.remove("hidden");
+      unbindBtn.dataset.uid = res.uid;
+    } else if (res.pending_google_email) {
+      $("googleStatusText").textContent = `⏳ 等待遊戲大廳確認中：${res.pending_google_email}（請到 Unity 大廳點確認）`;
+      unbindBtn.classList.remove("hidden");
+      unbindBtn.dataset.uid = res.uid;
+    } else {
+      $("googleStatusText").textContent = `⚪ 尚未綁定 Google 帳號（玩家：${res.name}）`;
+      unbindBtn.classList.add("hidden");
+    }
+  } catch (err) { showToast(err.message, true); }
+}
+
+$("googleCheckBtn").addEventListener("click", () => checkGoogleStatus($("googleCheckUid").value.trim()));
+$("googleUnbindBtn").addEventListener("click", async () => {
+  const uid = $("googleUnbindBtn").dataset.uid || $("googleCheckUid").value.trim();
+  if (!confirm(`確定要解除 ${uid} 的 Google 帳號綁定嗎？`)) return;
+  try {
+    const res = await api("/api/google/unbind", {
+      method: "POST",
+      body: JSON.stringify({ uid }),
+    });
+    showToast(res.message);
+    checkGoogleStatus(uid);
+  } catch (err) { showToast(err.message, true); }
+});
+
 // 啟動時恢復登入狀態
 (async () => {
   if (authToken) {
