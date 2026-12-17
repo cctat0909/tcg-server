@@ -329,6 +329,14 @@ async function checkGoogleStatus(uid) {
 }
 
 $("googleCheckBtn").addEventListener("click", () => checkGoogleStatus($("googleCheckUid").value.trim()));
+
+// 官網在 Google 綁定分頁時每 3 秒自動輪詢，遊戲端按確認／解除綁定後官網會自動即時更新
+setInterval(() => {
+  const googleTab = document.getElementById("tab-google");
+  if (!googleTab || !googleTab.classList.contains("active")) return;
+  const uid = ($("googleCheckUid").value || currentMember?.uid || "").trim();
+  if (uid) checkGoogleStatus(uid);
+}, 3000);
 $("googleUnbindBtn").addEventListener("click", async () => {
   const uid = $("googleUnbindBtn").dataset.uid || $("googleCheckUid").value.trim();
   if (!confirm(`確定要解除 ${uid} 的 Google 帳號綁定嗎？`)) return;
