@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>原創 TCG 官方網站｜會員中心與卡片圖鑑</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="brand">⚔️ TCG CHRONICLES <span class="badge">官方網站</span></div>
+    <nav class="nav-tabs">
+      <button class="tab-btn active" data-tab="member">會員中心 / 戰績</button>
+      <button class="tab-btn" data-tab="cards">卡片圖鑑 (160)</button>
+      <button class="tab-btn" data-tab="admin" id="navAdminBtn">管理者後台</button>
+    </nav>
+    <div class="nav-user" id="navUserArea">尚未登入</div>
+  </header>
+
+  <main class="container">
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- 分頁 1：會員中心 / 登入註冊 / 個人資料 / 當日任務 -->
+    <section id="tab-member" class="tab-panel active">
+      <!-- 未登入視圖 -->
+      <div id="authSection" class="grid-2">
+        <div class="card">
+          <h2>會員 / 管理者登入</h2>
+          <p class="hint">一般會員預設帳號：<code>linyu_0823</code> 或 <code>yijun_0823</code>（密碼 <code>3280_uynil</code>）<br/>管理者帳號與密碼皆為學號 <code>113021114</code></p>
+          <form id="loginForm">
+            <label>會員帳號<input type="text" id="loginAccount" required placeholder="請輸入帳號或學號" /></label>
+            <label>會員密碼<input type="password" id="loginPassword" required placeholder="請輸入密碼" /></label>
+            <button type="submit" class="btn primary full">登入系統</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>一般會員註冊</h2>
+          <p class="hint">註冊後自動配發遊戲專屬 <b>UID</b> 與 10,000 初始卡包貨幣。</p>
+          <form id="registerForm">
+            <label>會員帳號<input type="text" id="regAccount" required placeholder="例如：player_01" /></label>
+            <label>會員姓名（玩家名稱）<input type="text" id="regName" required placeholder="請輸入姓名" /></label>
+            <label>會員密碼<input type="password" id="regPassword" required placeholder="請輸入密碼" /></label>
+            <label>連絡電話<input type="text" id="regPhone" required placeholder="例如：0912-345-678" /></label>
+            <button type="submit" class="btn accent full">立即註冊</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- 已登入視圖（一般會員） -->
+      <div id="memberDashboard" class="hidden">
+        <div class="stats-bar">
+          <div class="stat-box"><span>玩家名稱</span><strong id="stName">-</strong></div>
+          <div class="stat-box"><span>遊戲 UID</span><strong id="stUid">-</strong></div>
+          <div class="stat-box"><span>對戰勝率</span><strong id="stWinRate">0%</strong></div>
+          <div class="stat-box"><span>勝 / 負場</span><strong id="stRecord">0W / 0L</strong></div>
+          <div class="stat-box"><span>卡包貨幣</span><strong id="stCurrency">0</strong></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <h2>個人會員資料（可修改）</h2>
+              <button id="logoutBtn" class="btn secondary">登出</button>
+            </div>
+            <form id="editSelfForm">
+              <label>會員帳號<input type="text" id="selfAccount" required /></label>
+              <label>會員姓名<input type="text" id="selfName" required /></label>
+              <label>會員密碼<input type="text" id="selfPassword" required /></label>
+              <label>連絡電話<input type="text" id="selfPhone" required /></label>
+              <div class="btn-row">
+                <button type="submit" class="btn primary">儲存修改</button>
+                <button type="button" id="deleteSelfBtn" class="btn danger">刪除我的帳號</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <h2>當日任務（Daily Quests）</h2>
+            <p class="hint">於 Unity 遊戲內完成對戰後會自動同步進度，達標即可領取卡包貨幣！</p>
+            <div id="questsList" class="quests-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 已登入視圖（管理者提示） -->
+      <div id="adminRedirectBox" class="card hidden">
+        <h2>歡迎回來，系統管理者（113021114）</h2>
+        <p class="hint">您目前以管理者身分登入，請切換至「管理者後台」檢視、查詢、修改或刪除一般會員資料。</p>
+        <div class="btn-row">
+          <button id="goAdminTabBtn" class="btn primary">前往管理者後台</button>
+          <button id="adminLogoutBtn1" class="btn secondary">登出</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 分頁 2：線上卡片圖鑑 -->
+    <section id="tab-cards" class="tab-panel">
+      <div class="card">
+        <div class="filter-bar">
+          <input type="text" id="cardSearch" placeholder="搜尋卡名、編號、系列或效果關鍵字..." />
+          <select id="cardPackFilter"><option value="">全部卡包</option></select>
+          <select id="cardCatFilter"><option value="">全部分類</option></select>
+          <span id="cardCountLabel" class="hint"></span>
+        </div>
+        <div id="cardsGrid" class="cards-grid"></div>
+      </div>
+    </section>
+
+    <!-- 分頁 3：管理者後台 -->
+    <section id="tab-admin" class="tab-panel">
+      <div id="adminLocked" class="card">
+        <h2>管理者後台</h2>
+        <p class="hint">請先以管理者帳號（學號 <code>113021114</code>）登入後方可檢視與管理所有一般會員資料。</p>
+      </div>
+
+      <div id="adminPanel" class="card hidden">
+        <div class="card-header">
+          <h2>一般會員資料管理（管理者後台）</h2>
+          <button id="adminLogoutBtn2" class="btn secondary">管理者登出</button>
+        </div>
+
+        <div class="filter-bar">
+          <input type="text" id="adminSearchInput" placeholder="關鍵字查詢（比對帳號、姓名、電話、UID，不可查詢密碼）..." />
+          <button id="adminSearchBtn" class="btn primary">查詢</button>
+          <button id="adminResetSearchBtn" class="btn secondary">顯示全部</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>UID</th>
+                <th>會員帳號</th>
+                <th>會員姓名</th>
+                <th>會員密碼</th>
+                <th>連絡電話</th>
+                <th>勝率 (勝/負)</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="adminMembersTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 管理者編輯會員彈窗 -->
+  <div id="adminEditModal" class="modal hidden">
+    <div class="modal-box card">
+      <h3>修改一般會員資料</h3>
+      <form id="adminEditForm">
+        <input type="hidden" id="adminEditId" />
+        <label>會員帳號<input type="text" id="adminEditAccount" required /></label>
+        <label>會員姓名<input type="text" id="adminEditName" required /></label>
+        <label>會員密碼<input type="text" id="adminEditPassword" required /></label>
+        <label>連絡電話<input type="text" id="adminEditPhone" required /></label>
+        <div class="btn-row">
+          <button type="submit" class="btn primary">確認修改</button>
+          <button type="button" id="adminEditCancel" class="btn secondary">取消</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
+
