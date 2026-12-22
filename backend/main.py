@@ -1,10 +1,11 @@
 import datetime
 import json
 import os
+import random
 import secrets
-from typing import Any, Dict, Optional
+from typing import Any, Dict, List, Optional
 
-from fastapi import FastAPI, Header, HTTPException, Query
+from fastapi import FastAPI, Header, HTTPException, Query, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
@@ -47,6 +48,43 @@ class RegisterRequest(BaseModel):
 class LoginRequest(BaseModel):
     account: str
     password: str
+
+
+class GuestLoginRequest(BaseModel):
+    device_id: str
+    local_uid: str = ""
+
+
+class GoogleInheritRequest(BaseModel):
+    google_email: str
+    device_id: str = ""
+
+
+class SecondaryPasswordRequest(BaseModel):
+    enabled: bool
+    password: str = ""
+    current_password: str = ""
+
+
+class VerifySecondaryPasswordRequest(BaseModel):
+    password: str
+
+
+class DeckEntryModel(BaseModel):
+    cardId: str
+    count: int
+
+
+class SaveCloudDeckRequest(BaseModel):
+    slot_index: int = 0
+    deck_name: str = "我的卡組"
+    main_deck: List[DeckEntryModel] = []
+    extra_deck: List[DeckEntryModel] = []
+
+
+class ValidateDeckRequest(BaseModel):
+    main_deck: List[DeckEntryModel] = []
+    extra_deck: List[DeckEntryModel] = []
 
 
 class UpdateMemberRequest(BaseModel):
@@ -169,6 +207,473 @@ def logout(authorization: Optional[str] = Header(default=None)):
         token = authorization.split(" ", 1)[1].strip()
         SESSIONS.pop(token, None)
     return {"message": "已登出。"}
+
+
+def _ensure_guest_columns(conn):
+    cols = {r[1] for r in conn.execute("PRAGMA table_info(members)").fetchall()}
+    if "device_id" not in cols:
+        conn.execute("ALTER TABLE members ADD COLUMN device_id TEXT DEFAULT ''")
+    if "google_email" not in cols:
+        conn.execute("ALTER TABLE members ADD COLUMN google_email TEXT DEFAULT ''")
+    if "secondary_password_enabled" not in cols:
+        conn.execute("ALTER TABLE members ADD COLUMN secondary_password_enabled INTEGER DEFAULT 0")
+    if "secondary_password_hash" not in cols:
+        conn.execute("ALTER TABLE members ADD COLUMN secondary_password_hash TEXT DEFAULT ''")
+    if "special_currency" not in cols:
+        conn.execute("ALTER TABLE members ADD COLUMN special_currency INTEGER DEFAULT 0")
+    conn.commit()
+
+
+def _next_recyclable_uid(conn) -> str:
+    rows = conn.execute("SELECT uid FROM members").fetchall()
+    used = set()
+    for r in rows:
+        u = (r[0] or "").strip()
+        if u.startswith("UID-"):
+            try:
+                used.add(int(u[4:]))
+            except ValueError:
+                pass
+    num = 100001
+    while num in used:
+        num += 1
+    return f"UID-{num}"
+
+
+@app.post("/api/auth/guest")
+def guest_login(req: GuestLoginRequest):
+    dev_id = (req.device_id or "").strip()
+    local_uid = (req.local_uid or "").strip()
+    if not dev_id:
+        raise HTTPException(status_code=400, detail="缺少機器碼 device_id。")
+
+    conn = get_conn()
+    _ensure_guest_columns(conn)
+    row = None
+    is_new = False
+
+    # 1. 若本機仍保留遊戲資料（local_uid），優先登入該帳號
+    if local_uid:
+        row = conn.execute("SELECT * FROM members WHERE uid = ?", (local_uid,)).fetchone()
+
+    # 2. 若本機無資料（首次安裝或已清除資料），查詢同機器碼「未綁定 Google」的遊客帳號
+    if row is None:
+        row = conn.execute(
+            "SELECT * FROM members WHERE device_id = ? AND (google_email IS NULL OR google_email = '') ORDER BY id DESC LIMIT 1",
+            (dev_id,),
+        ).fetchone()
+
+    # 3. 若無未綁定遊客帳號（或原帳號已綁定 Google 且本機已清除），建立全新遊客帳號
+    if row is None:
+        uid = _next_recyclable_uid(conn)
+        now = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        acc = f"guest_{uid.lower()}"
+        name = f"決鬥者_{uid}"
+        cur = conn.execute(
+            """
+            INSERT INTO members (uid, account, name, password, phone, role, wins, losses, currency, created_at, device_id, google_email, secondary_password_enabled, secondary_password_hash)
+            VALUES (?, ?, ?, '', '', 'user', 0, 0, 10000, ?, ?, '', 0, '')
+            """,
+            (uid, acc, name, now, dev_id),
+        )
+        ensure_daily_quests(conn, cur.lastrowid)
+        row = conn.execute("SELECT * FROM members WHERE id = ?", (cur.lastrowid,)).fetchone()
+        conn.commit()
+        is_new = True
+
+    token = secrets.token_hex(24)
+    SESSIONS[token] = row["id"]
+    quests = ensure_daily_quests(conn, row["id"]) if row["role"] == "user" else []
+    member_dict = member_to_dict(row, include_password=False)
+    member_dict["google_bound"] = bool(row["google_email"]) if "google_email" in row.keys() else False
+    member_dict["secondary_password_enabled"] = bool(row["secondary_password_enabled"]) if "secondary_password_enabled" in row.keys() else False
+    member_dict["secondary_password"] = (row["secondary_password_hash"] or "") if "secondary_password_hash" in row.keys() else ""
+    conn.close()
+    return {
+        "token": token,
+        "is_new_account": is_new,
+        "member": member_dict,
+        "daily_quests": quests,
+    }
+
+
+@app.post("/api/auth/google_inherit")
+def google_inherit_login(req: GoogleInheritRequest):
+    email = (req.google_email or "").strip().lower()
+    if not email:
+        raise HTTPException(status_code=400, detail="請輸入已綁定的 Google 帳號信箱。")
+
+    conn = get_conn()
+    _ensure_guest_columns(conn)
+    row = conn.execute(
+        "SELECT * FROM members WHERE LOWER(google_email) = ? LIMIT 1",
+        (email,),
+    ).fetchone()
+    if row is None:
+        conn.close()
+        raise HTTPException(status_code=404, detail="找不到此 Google 帳號綁定的遊戲資料。")
+
+    token = secrets.token_hex(24)
+    SESSIONS[token] = row["id"]
+    quests = ensure_daily_quests(conn, row["id"]) if row["role"] == "user" else []
+    member_dict = member_to_dict(row, include_password=False)
+    member_dict["google_bound"] = True
+    member_dict["secondary_password_enabled"] = bool(row["secondary_password_enabled"]) if "secondary_password_enabled" in row.keys() else False
+    member_dict["secondary_password"] = (row["secondary_password_hash"] or "") if "secondary_password_hash" in row.keys() else ""
+    conn.close()
+    return {
+        "token": token,
+        "member": member_dict,
+        "daily_quests": quests,
+    }
+
+
+@app.post("/api/auth/secondary_password")
+def set_secondary_password(req: SecondaryPasswordRequest, authorization: Optional[str] = Header(default=None)):
+    member = get_current_member(authorization)
+    conn = get_conn()
+    _ensure_guest_columns(conn)
+
+    new_pwd = (req.password or "").strip()
+    enable = bool(req.enabled) and bool(new_pwd)
+
+    conn.execute(
+        "UPDATE members SET secondary_password_enabled = ?, secondary_password_hash = ? WHERE id = ?",
+        (1 if enable else 0, new_pwd if enable else "", member["id"]),
+    )
+    conn.commit()
+    conn.close()
+    return {
+        "message": "二級密碼設定已更新。",
+        "secondary_password_enabled": enable,
+        "secondary_password": new_pwd if enable else "",
+    }
+
+
+@app.post("/api/auth/delete_account")
+def delete_account(authorization: Optional[str] = Header(default=None)):
+    member = get_current_member(authorization)
+    mid = member["id"]
+    uid = member["uid"]
+    conn = get_conn()
+    _ensure_collection_tables(conn)
+    for tbl in ("player_cards", "player_decks", "daily_quests", "owned_cards"):
+        try:
+            conn.execute(f"DELETE FROM {tbl} WHERE member_id = ?", (mid,))
+        except Exception:
+            pass
+    try:
+        conn.execute("DELETE FROM match_logs WHERE member_uid = ?", (uid,))
+    except Exception:
+        pass
+    conn.execute("DELETE FROM members WHERE id = ?", (mid,))
+    conn.commit()
+    conn.close()
+
+    if authorization and authorization.startswith("Bearer "):
+        token = authorization.split(" ", 1)[1].strip()
+        SESSIONS.pop(token, None)
+
+    return {"deleted": True, "recycled_uid": uid, "message": "帳號已永久註銷，資料已清除。"}
+
+
+@app.post("/api/auth/verify_secondary_password")
+def verify_secondary_password(req: VerifySecondaryPasswordRequest, authorization: Optional[str] = Header(default=None)):
+    member = get_current_member(authorization)
+    conn = get_conn()
+    _ensure_guest_columns(conn)
+    row = conn.execute("SELECT * FROM members WHERE id = ?", (member["id"],)).fetchone()
+    conn.close()
+    enabled = bool(row["secondary_password_enabled"]) if "secondary_password_enabled" in row.keys() else False
+    if not enabled:
+        return {"verified": True}
+    saved = (row["secondary_password_hash"] or "") if "secondary_password_hash" in row.keys() else ""
+    if req.password.strip() != saved:
+        raise HTTPException(status_code=403, detail="二級密碼錯誤。")
+    return {"verified": True}
+
+
+# ---------------------------------------------------------------------------
+# 伺服器權威：玩家持有卡片庫存 + 卡片特效（主）、雲端卡組存檔與驗證（次）
+# ---------------------------------------------------------------------------
+
+STARTER_COLLECTION_CARDS = [
+    ("A0001", 3), ("A0002", 3), ("A0003", 3),
+    ("B0001", 3), ("B0002", 3), ("B0003", 3), ("B0004", 3), ("B0005", 3),
+    ("B0006", 3), ("B0007", 3), ("B0008", 3), ("B0009", 3), ("B000A", 3),
+    ("B000B", 3), ("B000C", 3), ("P0001", 3), ("P0002", 3),
+    ("E0001", 3), ("E0002", 3), ("S0001", 3), ("S0002", 3), ("T0001", 3),
+    ("R0001", 3), ("R0002", 3),
+]
+
+
+def _ensure_collection_tables(conn):
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS player_cards (
+            member_id INTEGER NOT NULL,
+            card_id TEXT NOT NULL,
+            count INTEGER NOT NULL DEFAULT 0,
+            effect_tier INTEGER NOT NULL DEFAULT 0,
+            PRIMARY KEY (member_id, card_id)
+        )
+        """
+    )
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS player_decks (
+            member_id INTEGER NOT NULL,
+            slot_index INTEGER NOT NULL,
+            deck_name TEXT NOT NULL DEFAULT '我的卡組',
+            main_deck_json TEXT NOT NULL DEFAULT '[]',
+            extra_deck_json TEXT NOT NULL DEFAULT '[]',
+            updated_at TEXT NOT NULL DEFAULT '',
+            PRIMARY KEY (member_id, slot_index)
+        )
+        """
+    )
+    conn.commit()
+
+
+def _get_all_basic_starter_cards():
+    master_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "cards_master.json")
+    if os.path.exists(master_path):
+        try:
+            data = json.load(open(master_path, encoding="utf-8"))
+            basic = []
+            for c in data.get("cards", []):
+                cid = c.get("cardId", "")
+                if cid and "_P1" not in cid and "_P2" not in cid and "_P3" not in cid:
+                    basic.append((cid, 3))
+            if basic:
+                return basic
+        except Exception:
+            pass
+    return STARTER_COLLECTION_CARDS
+
+
+def _seed_starter_cards_if_empty(conn, member_id: int):
+    existing = conn.execute(
+        "SELECT COUNT(*) FROM player_cards WHERE member_id = ?", (member_id,)
+    ).fetchone()[0]
+    if existing == 0:
+        for cid, cnt in _get_all_basic_starter_cards():
+            conn.execute(
+                "INSERT OR IGNORE INTO player_cards (member_id, card_id, count, effect_tier) VALUES (?, ?, ?, 0)",
+                (member_id, cid, cnt),
+            )
+        conn.commit()
+
+
+@app.get("/api/collection/me")
+def get_my_collection(authorization: Optional[str] = Header(default=None)):
+    member = get_current_member(authorization)
+    conn = get_conn()
+    _ensure_collection_tables(conn)
+    _seed_starter_cards_if_empty(conn, member["id"])
+
+    card_rows = conn.execute(
+        "SELECT card_id, count, effect_tier FROM player_cards WHERE member_id = ? AND count > 0",
+        (member["id"],),
+    ).fetchall()
+    deck_rows = conn.execute(
+        "SELECT slot_index, deck_name, main_deck_json, extra_deck_json, updated_at FROM player_decks WHERE member_id = ? ORDER BY slot_index",
+        (member["id"],),
+    ).fetchall()
+    _ensure_guest_columns(conn)
+    m_row = conn.execute("SELECT currency, special_currency FROM members WHERE id = ?", (member["id"],)).fetchone()
+    conn.close()
+
+    return {
+        "uid": member["uid"],
+        "currency": m_row["currency"] if m_row else 10000,
+        "specialCurrency": m_row["special_currency"] if m_row and m_row["special_currency"] is not None else 0,
+        "cards": [
+            {"cardId": r["card_id"], "count": r["count"], "effectTier": r["effect_tier"]}
+            for r in card_rows
+        ],
+        "decks": [
+            {
+                "slotIndex": r["slot_index"],
+                "deckName": r["deck_name"],
+                "mainDeckJson": r["main_deck_json"],
+                "extraDeckJson": r["extra_deck_json"],
+                "updatedAt": r["updated_at"],
+            }
+            for r in deck_rows
+        ],
+    }
+
+
+@app.post("/api/decks/save")
+def save_cloud_deck(req: SaveCloudDeckRequest, authorization: Optional[str] = Header(default=None)):
+    member = get_current_member(authorization)
+    conn = get_conn()
+    _ensure_collection_tables(conn)
+    _seed_starter_cards_if_empty(conn, member["id"])
+
+    now = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    main_json = json.dumps([e.model_dump() for e in req.main_deck], ensure_ascii=False)
+    extra_json = json.dumps([e.model_dump() for e in req.extra_deck], ensure_ascii=False)
+    conn.execute(
+        """
+        INSERT INTO player_decks (member_id, slot_index, deck_name, main_deck_json, extra_deck_json, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?)
+        ON CONFLICT(member_id, slot_index) DO UPDATE SET
+            deck_name = excluded.deck_name,
+            main_deck_json = excluded.main_deck_json,
+            extra_deck_json = excluded.extra_deck_json,
+            updated_at = excluded.updated_at
+        """,
+        (member["id"], req.slot_index, req.deck_name.strip() or "我的卡組", main_json, extra_json, now),
+    )
+    conn.commit()
+    conn.close()
+    return {"saved": True, "slot_index": req.slot_index, "updated_at": now}
+
+
+@app.post("/api/decks/validate")
+def validate_cloud_deck(req: ValidateDeckRequest, authorization: Optional[str] = Header(default=None)):
+    member = get_current_member(authorization)
+    conn = get_conn()
+    _ensure_collection_tables(conn)
+    _seed_starter_cards_if_empty(conn, member["id"])
+
+    owned_rows = conn.execute(
+        "SELECT card_id, count FROM player_cards WHERE member_id = ?", (member["id"],)
+    ).fetchall()
+    conn.close()
+    owned_map = {r["card_id"]: r["count"] for r in owned_rows}
+
+    main_total = sum(max(0, e.count) for e in req.main_deck)
+    extra_total = sum(max(0, e.count) for e in req.extra_deck)
+    if main_total != 50:
+        return {"valid": False, "error_code": "", "reason": f"主牌組須剛好 50 張（目前 {main_total} 張）"}
+    if extra_total > 9:
+        return {"valid": False, "error_code": "", "reason": f"EX 卡組最多 9 張（目前 {extra_total} 張）"}
+
+    combined: Dict[str, int] = {}
+    for e in list(req.main_deck) + list(req.extra_deck):
+        if e.count <= 0:
+            continue
+        combined[e.cardId] = combined.get(e.cardId, 0) + e.count
+
+    missing = []
+    for cid, need in combined.items():
+        if need > 3:
+            return {"valid": False, "error_code": "", "reason": f"卡片 {cid} 超過同名 3 張上限"}
+        have = owned_map.get(cid, 0)
+        if need > have:
+            missing.append(f"{cid}(持有 {have}/需要 {need})")
+
+    if missing:
+        return {
+            "valid": False,
+            "error_code": "",
+            "reason": "卡組包含未持有或張數不足的卡片：" + "、".join(missing[:4]),
+        }
+
+    return {"valid": True, "reason": "驗證通過"}
+
+
+class GachaSyncDrawRequest(BaseModel):
+    cost_paid: int = 0
+    card_ids: List[str] = []
+    overflow_special_currency: int = 50
+
+
+class CraftCardRequest(BaseModel):
+    card_id: str
+    craft_cost: int = 100
+
+
+@app.post("/api/gacha/sync_draw")
+def sync_gacha_draw(req: GachaSyncDrawRequest, authorization: Optional[str] = Header(default=None)):
+    member = get_current_member(authorization)
+    conn = get_conn()
+    _ensure_guest_columns(conn)
+    _ensure_collection_tables(conn)
+    _seed_starter_cards_if_empty(conn, member["id"])
+
+    m_row = conn.execute("SELECT currency, special_currency FROM members WHERE id = ?", (member["id"],)).fetchone()
+    cur_coin = m_row["currency"] if m_row else 0
+    cur_sp = m_row["special_currency"] if m_row and m_row["special_currency"] is not None else 0
+
+    if req.cost_paid > 0 and cur_coin < req.cost_paid:
+        conn.close()
+        raise HTTPException(status_code=400, detail="貨幣不足。")
+
+    cur_coin = max(0, cur_coin - max(0, req.cost_paid))
+    for cid in req.card_ids:
+        if not cid:
+            continue
+        r = conn.execute(
+            "SELECT count FROM player_cards WHERE member_id = ? AND card_id = ?",
+            (member["id"], cid),
+        ).fetchone()
+        owned = r["count"] if r else 0
+        if owned < 3:
+            conn.execute(
+                """
+                INSERT INTO player_cards (member_id, card_id, count, effect_tier)
+                VALUES (?, ?, 1, 0)
+                ON CONFLICT(member_id, card_id) DO UPDATE SET count = MIN(3, count + 1)
+                """,
+                (member["id"], cid),
+            )
+        else:
+            cur_sp += max(0, req.overflow_special_currency)
+
+    conn.execute(
+        "UPDATE members SET currency = ?, special_currency = ? WHERE id = ?",
+        (cur_coin, cur_sp, member["id"]),
+    )
+    conn.commit()
+    conn.close()
+    return {"ok": True, "currency": cur_coin, "specialCurrency": cur_sp}
+
+
+@app.post("/api/craft/card")
+def craft_card(req: CraftCardRequest, authorization: Optional[str] = Header(default=None)):
+    member = get_current_member(authorization)
+    cid = (req.card_id or "").strip()
+    if not cid:
+        raise HTTPException(status_code=400, detail="缺少卡片 ID。")
+
+    conn = get_conn()
+    _ensure_guest_columns(conn)
+    _ensure_collection_tables(conn)
+    _seed_starter_cards_if_empty(conn, member["id"])
+
+    m_row = conn.execute("SELECT special_currency FROM members WHERE id = ?", (member["id"],)).fetchone()
+    cur_sp = m_row["special_currency"] if m_row and m_row["special_currency"] is not None else 0
+    if cur_sp < req.craft_cost:
+        conn.close()
+        raise HTTPException(status_code=400, detail="分解貨幣不足。")
+
+    r = conn.execute(
+        "SELECT count FROM player_cards WHERE member_id = ? AND card_id = ?",
+        (member["id"], cid),
+    ).fetchone()
+    owned = r["count"] if r else 0
+    if owned >= 3:
+        conn.close()
+        raise HTTPException(status_code=400, detail="此卡片已達持有上限（3 張）。")
+
+    cur_sp -= req.craft_cost
+    new_cnt = owned + 1
+    conn.execute(
+        """
+        INSERT INTO player_cards (member_id, card_id, count, effect_tier)
+        VALUES (?, ?, ?, 0)
+        ON CONFLICT(member_id, card_id) DO UPDATE SET count = ?
+        """,
+        (member["id"], cid, new_cnt, new_cnt),
+    )
+    conn.execute("UPDATE members SET special_currency = ? WHERE id = ?", (cur_sp, member["id"]))
+    conn.commit()
+    conn.close()
+    return {"ok": True, "cardId": cid, "count": new_cnt, "specialCurrency": cur_sp}
 
 
 @app.get("/api/member/me")
@@ -611,6 +1116,159 @@ def gacha_draw(req: GachaDrawRequest, authorization: Optional[str] = Header(defa
         "special_currency": int(updated["special_currency"]),
         "drawn_cards": drawn,
     }
+
+
+# ==============================================================================
+# 即時 PvP WebSocket 房間配對與動作同步中繼
+# ==============================================================================
+class PvpPlayerConn:
+    def __init__(self, ws: WebSocket, player_name: str, deck_ids: List[str]):
+        self.ws = ws
+        self.player_name = player_name
+        self.deck_ids = deck_ids
+
+
+class PvpRoom:
+    def __init__(self, room_id: str):
+        self.room_id = room_id
+        self.players: List[PvpPlayerConn] = []
+        self.seed: int = random.randint(100000, 999999999)
+        self.started: bool = False
+        self.ready_players: set = set()
+
+
+PVP_ROOMS: Dict[str, PvpRoom] = {}
+
+
+@app.get("/api/pvp/rooms")
+def list_pvp_rooms():
+    return {
+        "rooms": [
+            {
+                "room_id": r.room_id,
+                "players": [p.player_name for p in r.players],
+                "count": len(r.players),
+                "started": r.started,
+            }
+            for r in PVP_ROOMS.values()
+        ]
+    }
+
+
+@app.websocket("/ws/pvp")
+async def pvp_websocket(ws: WebSocket):
+    await ws.accept()
+    current_room: Optional[PvpRoom] = None
+    my_conn: Optional[PvpPlayerConn] = None
+    try:
+        while True:
+            raw = await ws.receive_text()
+            try:
+                msg = json.loads(raw)
+            except Exception:
+                await ws.send_text(json.dumps({"type": "error", "message": "無效的 JSON 訊息"}))
+                continue
+
+            msg_type = msg.get("type", "")
+            if msg_type == "join":
+                req_room = str(msg.get("room_id", "auto")).strip() or "auto"
+                player_name = str(msg.get("player_name", "Player")).strip() or "Player"
+                deck_ids = msg.get("deck_ids") or []
+
+                # 若為 auto 自動配對，尋找第一個等待中的房間
+                if req_room.lower() == "auto":
+                    target_room = None
+                    for r in PVP_ROOMS.values():
+                        if not r.started and len(r.players) == 1:
+                            target_room = r
+                            break
+                    if target_room is None:
+                        new_id = f"AUTO-{secrets.token_hex(2).upper()}"
+                        target_room = PvpRoom(new_id)
+                        PVP_ROOMS[new_id] = target_room
+                    current_room = target_room
+                else:
+                    if req_room not in PVP_ROOMS:
+                        PVP_ROOMS[req_room] = PvpRoom(req_room)
+                    current_room = PVP_ROOMS[req_room]
+
+                if len(current_room.players) >= 2:
+                    await ws.send_text(json.dumps({"type": "error", "message": f"房間 {current_room.room_id} 已滿"}))
+                    current_room = None
+                    continue
+
+                my_conn = PvpPlayerConn(ws, player_name, deck_ids)
+                current_room.players.append(my_conn)
+                print(f"[PvP] 玩家 {player_name} 加入房間 {current_room.room_id} | 卡組張數={len(deck_ids)} | 前10張={deck_ids[:10]}", flush=True)
+
+                if len(current_room.players) == 1:
+                    await ws.send_text(json.dumps({
+                        "type": "waiting",
+                        "room_id": current_room.room_id,
+                        "message": f"已加入房間 {current_room.room_id}，等待對手加入...",
+                    }))
+                elif len(current_room.players) == 2:
+                    current_room.started = True
+                    p0, p1 = current_room.players[0], current_room.players[1]
+                    for idx, conn in enumerate(current_room.players):
+                        opp = p1 if idx == 0 else p0
+                        await conn.ws.send_text(json.dumps({
+                            "type": "match_start",
+                            "room_id": current_room.room_id,
+                            "seed": current_room.seed,
+                            "player_index": idx,
+                            "player_name": conn.player_name,
+                            "opponent_name": opp.player_name,
+                            "opponent_deck_ids": opp.deck_ids,
+                        }))
+            elif msg_type == "action":
+                if current_room is None or my_conn is None:
+                    await ws.send_text(json.dumps({"type": "error", "message": "尚未加入房間"}))
+                    continue
+                sender_idx = current_room.players.index(my_conn) if my_conn in current_room.players else -1
+                act_name = msg.get("action", "")
+                if act_name == "load_ready":
+                    current_room.ready_players.add(sender_idx)
+                    if len(current_room.ready_players) >= 2:
+                        both_msg = json.dumps({
+                            "type": "opponent_action",
+                            "room_id": current_room.room_id,
+                            "sender_index": -1,
+                            "action": "both_load_ready",
+                            "payload": {},
+                        })
+                        for conn in current_room.players:
+                            await conn.ws.send_text(both_msg)
+                    continue
+                relay_payload = json.dumps({
+                    "type": "opponent_action",
+                    "room_id": current_room.room_id,
+                    "sender_index": sender_idx,
+                    "action": act_name,
+                    "payload": msg.get("payload", {}),
+                })
+                for conn in current_room.players:
+                    if conn is not my_conn:
+                        await conn.ws.send_text(relay_payload)
+            elif msg_type == "ping":
+                await ws.send_text(json.dumps({"type": "pong"}))
+    except WebSocketDisconnect:
+        pass
+    finally:
+        if current_room is not None and my_conn is not None:
+            if my_conn in current_room.players:
+                current_room.players.remove(my_conn)
+            for other in list(current_room.players):
+                try:
+                    await other.ws.send_text(json.dumps({
+                        "type": "opponent_disconnected",
+                        "room_id": current_room.room_id,
+                        "message": f"對手 {my_conn.player_name} 已斷線",
+                    }))
+                except Exception:
+                    pass
+            if len(current_room.players) == 0 and current_room.room_id in PVP_ROOMS:
+                del PVP_ROOMS[current_room.room_id]
 
 
 # 靜態官網前端
