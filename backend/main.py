@@ -1,4 +1,5 @@
 import datetime
+import asyncio
 import json
 import os
 import random
@@ -1138,6 +1139,28 @@ class PvpRoom:
 
 
 PVP_ROOMS: Dict[str, PvpRoom] = {}
+PVP_AUTO_QUEUE: List[PvpPlayerConn] = []
+PVP_MATCH_LOCK = asyncio.Lock()
+
+
+@app.get("/api/version")
+def get_client_version():
+    """
+    客戶端版本偵測與自動更新端點：
+    可在 Render 後台環境變數直接修改，或直接改這裡的預設值：
+    - TCG_LATEST_VERSION: 最新版本號 (例如 0.1.1)
+    - TCG_MIN_VERSION: 最低相容版本號 (低於此版本強制更新)
+    - TCG_DOWNLOAD_URL: 新版遊戲 ZIP 直連下載網址 (建議放 GitHub Releases)
+    - TCG_CHANGELOG: 更新內容說明
+    - TCG_FORCE_UPDATE: "true" 或 "false"
+    """
+    return {
+        "latest_version": os.environ.get("TCG_LATEST_VERSION", "0.1.0"),
+        "min_version": os.environ.get("TCG_MIN_VERSION", "0.1.0"),
+        "download_url": os.environ.get("TCG_DOWNLOAD_URL", ""),
+        "changelog": os.environ.get("TCG_CHANGELOG", "目前為最新測試版本 v0.1.0"),
+        "force_update": os.environ.get("TCG_FORCE_UPDATE", "false").lower() == "true",
+    }
 
 
 @app.get("/api/pvp/rooms")
@@ -1175,53 +1198,81 @@ async def pvp_websocket(ws: WebSocket):
                 player_name = str(msg.get("player_name", "Player")).strip() or "Player"
                 deck_ids = msg.get("deck_ids") or []
 
-                # 若為 auto 自動配對，尋找第一個等待中的房間
-                if req_room.lower() == "auto":
-                    target_room = None
-                    for r in PVP_ROOMS.values():
-                        if not r.started and len(r.players) == 1:
-                            target_room = r
-                            break
-                    if target_room is None:
-                        new_id = f"AUTO-{secrets.token_hex(2).upper()}"
-                        target_room = PvpRoom(new_id)
-                        PVP_ROOMS[new_id] = target_room
-                    current_room = target_room
-                else:
-                    if req_room not in PVP_ROOMS:
-                        PVP_ROOMS[req_room] = PvpRoom(req_room)
-                    current_room = PVP_ROOMS[req_room]
+                my_conn = PvpPlayerConn(ws, player_name, deck_ids)
+                match_pair_room: Optional[PvpRoom] = None
+                wait_room_id: Optional[str] = None
+                err_msg: Optional[str] = None
 
-                if len(current_room.players) >= 2:
-                    await ws.send_text(json.dumps({"type": "error", "message": f"房間 {current_room.room_id} 已滿"}))
+                async with PVP_MATCH_LOCK:
+                    # 清理佇列中已斷線的幽靈連線
+                    PVP_AUTO_QUEUE[:] = [c for c in PVP_AUTO_QUEUE if c.ws.client_state.name == "CONNECTED"]
+
+                    if req_room.lower() == "auto":
+                        # 若同一個連線重複送 join，先移除避免自配
+                        if my_conn not in PVP_AUTO_QUEUE:
+                            PVP_AUTO_QUEUE.append(my_conn)
+                        if len(PVP_AUTO_QUEUE) >= 2:
+                            p0 = PVP_AUTO_QUEUE.pop(0)
+                            p1 = PVP_AUTO_QUEUE.pop(0)
+                            new_id = f"AUTO-{secrets.token_hex(2).upper()}"
+                            room = PvpRoom(new_id)
+                            room.players.extend([p0, p1])
+                            room.started = True
+                            PVP_ROOMS[new_id] = room
+                            current_room = room
+                            match_pair_room = room
+                            print(f"[PvP] 隨機配對成功：{p0.player_name} vs {p1.player_name} -> 房間 {new_id}（佇列剩餘 {len(PVP_AUTO_QUEUE)} 人）", flush=True)
+                        else:
+                            wait_room_id = "AUTO-QUEUE"
+                            print(f"[PvP] 玩家 {player_name} 進入隨機配對佇列（目前排隊人數={len(PVP_AUTO_QUEUE)}）", flush=True)
+                    else:
+                        if req_room not in PVP_ROOMS:
+                            PVP_ROOMS[req_room] = PvpRoom(req_room)
+                        room = PVP_ROOMS[req_room]
+                        if len(room.players) >= 2 or room.started:
+                            err_msg = f"房間 {room.room_id} 已滿"
+                        else:
+                            room.players.append(my_conn)
+                            current_room = room
+                            print(f"[PvP] 玩家 {player_name} 加入私人房 {room.room_id} | 人數={len(room.players)}", flush=True)
+                            if len(room.players) == 1:
+                                wait_room_id = room.room_id
+                            elif len(room.players) == 2:
+                                room.started = True
+                                match_pair_room = room
+
+                if err_msg:
+                    await ws.send_text(json.dumps({"type": "error", "message": err_msg}))
                     current_room = None
+                    my_conn = None
                     continue
 
-                my_conn = PvpPlayerConn(ws, player_name, deck_ids)
-                current_room.players.append(my_conn)
-                print(f"[PvP] 玩家 {player_name} 加入房間 {current_room.room_id} | 卡組張數={len(deck_ids)} | 前10張={deck_ids[:10]}", flush=True)
-
-                if len(current_room.players) == 1:
+                if wait_room_id is not None:
                     await ws.send_text(json.dumps({
                         "type": "waiting",
-                        "room_id": current_room.room_id,
-                        "message": f"已加入房間 {current_room.room_id}，等待對手加入...",
+                        "room_id": wait_room_id,
+                        "message": f"已加入配對佇列（{wait_room_id}），等待對手加入...",
                     }))
-                elif len(current_room.players) == 2:
-                    current_room.started = True
-                    p0, p1 = current_room.players[0], current_room.players[1]
-                    for idx, conn in enumerate(current_room.players):
+                elif match_pair_room is not None:
+                    p0, p1 = match_pair_room.players[0], match_pair_room.players[1]
+                    for idx, conn in enumerate(match_pair_room.players):
                         opp = p1 if idx == 0 else p0
                         await conn.ws.send_text(json.dumps({
                             "type": "match_start",
-                            "room_id": current_room.room_id,
-                            "seed": current_room.seed,
+                            "room_id": match_pair_room.room_id,
+                            "seed": match_pair_room.seed,
                             "player_index": idx,
                             "player_name": conn.player_name,
                             "opponent_name": opp.player_name,
                             "opponent_deck_ids": opp.deck_ids,
                         }))
             elif msg_type == "action":
+                # 若玩家是先進入佇列的人，配對成功後從 PVP_ROOMS 補抓 current_room
+                if current_room is None and my_conn is not None:
+                    for r in PVP_ROOMS.values():
+                        if my_conn in r.players:
+                            current_room = r
+                            break
                 if current_room is None or my_conn is None:
                     await ws.send_text(json.dumps({"type": "error", "message": "尚未加入房間"}))
                     continue
@@ -1255,20 +1306,31 @@ async def pvp_websocket(ws: WebSocket):
     except WebSocketDisconnect:
         pass
     finally:
-        if current_room is not None and my_conn is not None:
-            if my_conn in current_room.players:
-                current_room.players.remove(my_conn)
-            for other in list(current_room.players):
-                try:
-                    await other.ws.send_text(json.dumps({
-                        "type": "opponent_disconnected",
-                        "room_id": current_room.room_id,
-                        "message": f"對手 {my_conn.player_name} 已斷線",
-                    }))
-                except Exception:
-                    pass
-            if len(current_room.players) == 0 and current_room.room_id in PVP_ROOMS:
-                del PVP_ROOMS[current_room.room_id]
+        async with PVP_MATCH_LOCK:
+            if my_conn is not None and my_conn in PVP_AUTO_QUEUE:
+                PVP_AUTO_QUEUE.remove(my_conn)
+            if current_room is None and my_conn is not None:
+                for r in list(PVP_ROOMS.values()):
+                    if my_conn in r.players:
+                        current_room = r
+                        break
+            if current_room is not None and my_conn is not None:
+                if my_conn in current_room.players:
+                    current_room.players.remove(my_conn)
+                remaining_others = list(current_room.players)
+                if len(current_room.players) == 0 and current_room.room_id in PVP_ROOMS:
+                    del PVP_ROOMS[current_room.room_id]
+            else:
+                remaining_others = []
+        for other in remaining_others:
+            try:
+                await other.ws.send_text(json.dumps({
+                    "type": "opponent_disconnected",
+                    "room_id": current_room.room_id,
+                    "message": f"對手 {my_conn.player_name} 已斷線",
+                }))
+            except Exception:
+                pass
 
 
 # 靜態官網前端
