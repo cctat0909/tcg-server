@@ -176,6 +176,21 @@
           </table>
         </div>
       </div>
+
+      <!-- 管理者發送系統郵件 -->
+      <div class="card" style="margin-top: 16px;">
+        <h3>發送系統郵件給玩家</h3>
+        <form id="adminMailForm" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <label>收件人 UID（填 ALL 為全體發送）<input type="text" id="mailTargetUid" value="ALL" required /></label>
+          <label>信件標題<input type="text" id="mailTitle" placeholder="例如：測試獎勵發放" required /></label>
+          <label style="grid-column:1 / -1;">信件內容<input type="text" id="mailBody" placeholder="感謝參與測試！請領取獎勵。" required /></label>
+          <label>附贈一般貨幣<input type="number" id="mailRewardCurrency" value="500" min="0" /></label>
+          <label>附贈特殊貨幣<input type="number" id="mailRewardSpecial" value="100" min="0" /></label>
+          <div style="grid-column:1 / -1;">
+            <button type="submit" class="btn primary">發送郵件</button>
+          </div>
+        </form>
+      </div>
     </section>
   </main>
 

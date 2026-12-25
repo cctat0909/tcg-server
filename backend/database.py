@@ -195,6 +195,32 @@ def init_db() -> None:
         """
     )
 
+    cur.execute(
+        """
+        CREATE TABLE IF NOT EXISTS player_mails (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            target_uid TEXT NOT NULL,
+            title TEXT NOT NULL,
+            body TEXT NOT NULL,
+            reward_currency INTEGER NOT NULL DEFAULT 0,
+            reward_special INTEGER NOT NULL DEFAULT 0,
+            created_at TEXT NOT NULL
+        )
+        """
+    )
+
+    cur.execute(
+        """
+        CREATE TABLE IF NOT EXISTS player_mail_claims (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            mail_id INTEGER NOT NULL,
+            member_id INTEGER NOT NULL,
+            claimed_at TEXT NOT NULL,
+            UNIQUE(mail_id, member_id)
+        )
+        """
+    )
+
     now = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
     # 預設管理者（學號 113021114）

@@ -224,6 +224,27 @@ function openAdminEdit(m) {
 }
 $("adminEditCancel").addEventListener("click", () => $("adminEditModal").classList.add("hidden"));
 
+if ($("adminMailForm")) {
+  $("adminMailForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    try {
+      const res = await api("/api/admin/mails/send", {
+        method: "POST",
+        body: JSON.stringify({
+          target_uid: $("mailTargetUid").value.trim() || "ALL",
+          title: $("mailTitle").value.trim(),
+          body: $("mailBody").value.trim(),
+          reward_currency: parseInt($("mailRewardCurrency").value, 10) || 0,
+          reward_special: parseInt($("mailRewardSpecial").value, 10) || 0,
+        }),
+      });
+      showToast(res.message);
+      $("mailTitle").value = "";
+      $("mailBody").value = "";
+    } catch (err) { showToast(err.message, true); }
+  });
+}
+
 $("adminEditForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   const id = $("adminEditId").value;

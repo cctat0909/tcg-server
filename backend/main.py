@@ -1160,6 +1160,114 @@ PVP_AUTO_QUEUE: List[PvpPlayerConn] = []
 PVP_MATCH_LOCK = asyncio.Lock()
 
 
+class SendMailRequest(BaseModel):
+    target_uid: str = "ALL"
+    title: str
+    body: str
+    reward_currency: int = 0
+    reward_special: int = 0
+
+
+@app.post("/api/admin/mails/send")
+def admin_send_mail(req: SendMailRequest, authorization: Optional[str] = Header(default=None)):
+    require_admin(authorization)
+    target = (req.target_uid or "ALL").strip() or "ALL"
+    title = req.title.strip()
+    body = req.body.strip()
+    if not title or not body:
+        raise HTTPException(status_code=400, detail="信件標題與內容不可為空。")
+    rc = max(0, int(req.reward_currency or 0))
+    rs = max(0, int(req.reward_special or 0))
+    now = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+    conn = get_conn()
+    conn.execute(
+        """
+        INSERT INTO player_mails (target_uid, title, body, reward_currency, reward_special, created_at)
+        VALUES (?, ?, ?, ?, ?, ?)
+        """,
+        (target, title, body, rc, rs, now),
+    )
+    conn.commit()
+    conn.close()
+    return {"message": f"已發送郵件給 {target}（一般貨幣 +{rc} / 特殊貨幣 +{rs}）"}
+
+
+@app.get("/api/mails/me")
+def get_my_mails(authorization: Optional[str] = Header(default=None)):
+    member = require_member(authorization)
+    conn = get_conn()
+    rows = conn.execute(
+        """
+        SELECT m.id, m.target_uid, m.title, m.body, m.reward_currency, m.reward_special, m.created_at,
+               CASE WHEN c.id IS NOT NULL THEN 1 ELSE 0 END AS claimed
+        FROM player_mails m
+        LEFT JOIN player_mail_claims c ON c.mail_id = m.id AND c.member_id = ?
+        WHERE m.target_uid = ? OR UPPER(m.target_uid) = 'ALL'
+        ORDER BY m.id DESC
+        LIMIT 30
+        """,
+        (member["id"], member["uid"]),
+    ).fetchall()
+    conn.close()
+    mails = [
+        {
+            "id": r["id"],
+            "title": r["title"],
+            "body": r["body"],
+            "reward_currency": r["reward_currency"],
+            "reward_special": r["reward_special"],
+            "claimed": bool(r["claimed"]),
+            "created_at": r["created_at"],
+        }
+        for r in rows
+    ]
+    unclaimed = sum(1 for m in mails if not m["claimed"])
+    return {"mails": mails, "unclaimed_count": unclaimed}
+
+
+@app.post("/api/mails/claim_all")
+def claim_all_mails(authorization: Optional[str] = Header(default=None)):
+    member = require_member(authorization)
+    conn = get_conn()
+    rows = conn.execute(
+        """
+        SELECT m.id, m.reward_currency, m.reward_special
+        FROM player_mails m
+        LEFT JOIN player_mail_claims c ON c.mail_id = m.id AND c.member_id = ?
+        WHERE (m.target_uid = ? OR UPPER(m.target_uid) = 'ALL') AND c.id IS NULL
+        """,
+        (member["id"], member["uid"]),
+    ).fetchall()
+
+    gained_c = 0
+    gained_s = 0
+    now = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    for r in rows:
+        gained_c += int(r["reward_currency"] or 0)
+        gained_s += int(r["reward_special"] or 0)
+        conn.execute(
+            "INSERT OR IGNORE INTO player_mail_claims (mail_id, member_id, claimed_at) VALUES (?, ?, ?)",
+            (r["id"], member["id"], now),
+        )
+
+    if gained_c > 0 or gained_s > 0:
+        conn.execute(
+            "UPDATE members SET currency = currency + ?, special_currency = special_currency + ? WHERE id = ?",
+            (gained_c, gained_s, member["id"]),
+        )
+    conn.commit()
+    updated = conn.execute("SELECT currency, special_currency FROM members WHERE id = ?", (member["id"],)).fetchone()
+    conn.close()
+    return {
+        "claimed_count": len(rows),
+        "gained_currency": gained_c,
+        "gained_special": gained_s,
+        "currency": updated["currency"],
+        "special_currency": updated["special_currency"],
+    }
+
+
 @app.get("/api/version")
 def get_client_version():
     """
