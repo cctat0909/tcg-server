@@ -1,9 +1,18 @@
 import datetime
 import os
+import re
 import sqlite3
 from typing import Any, Dict, List, Optional
 
+try:
+    import psycopg2
+    import psycopg2.extras
+except ImportError:
+    psycopg2 = None
+
 DB_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tcg_server.db")
+DATABASE_URL = os.environ.get("DATABASE_URL", "").strip()
+IS_POSTGRES = bool(DATABASE_URL)
 
 ADMIN_ACCOUNT = "113021114"
 ADMIN_PASSWORD = "113021114"
@@ -15,7 +24,95 @@ DEFAULT_DAILY_QUESTS = [
 ]
 
 
-def get_conn() -> sqlite3.Connection:
+class _HybridRow(dict):
+    """同時支援 row['col'] 與 row[0] 索引（相容 sqlite3.Row）。"""
+
+    def __init__(self, data: Dict[str, Any]):
+        super().__init__(data)
+        self._values = list(data.values())
+
+    def __getitem__(self, key):
+        if isinstance(key, int):
+            return self._values[key]
+        return super().__getitem__(key)
+
+
+class _PgCursorWrapper:
+    def __init__(self, cur):
+        self._cur = cur
+        self.lastrowid = None
+
+    def execute(self, sql: str, params=()):
+        pg_sql = _translate_sqlite_to_pg(sql)
+        wants_id = (
+            pg_sql.lstrip().upper().startswith("INSERT INTO ")
+            and "RETURNING" not in pg_sql.upper()
+            and "ON CONFLICT" not in pg_sql.upper()
+            and any(t in pg_sql.lower() for t in ("into members", "into daily_quests", "into owned_cards", "into match_logs", "into player_decks"))
+        )
+        if wants_id:
+            pg_sql = pg_sql.rstrip().rstrip(";") + " RETURNING id"
+        self._cur.execute(pg_sql, params or None)
+        if wants_id:
+            try:
+                r = self._cur.fetchone()
+                if r:
+                    self.lastrowid = r["id"] if isinstance(r, dict) else r[0]
+            except Exception:
+                self.lastrowid = None
+        return self
+
+    def fetchone(self):
+        row = self._cur.fetchone()
+        return _HybridRow(dict(row)) if row is not None else None
+
+    def fetchall(self):
+        return [_HybridRow(dict(r)) for r in self._cur.fetchall()]
+
+
+class _PgConnWrapper:
+    def __init__(self, raw_conn):
+        self._conn = raw_conn
+
+    def cursor(self):
+        return _PgCursorWrapper(self._conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor))
+
+    def execute(self, sql: str, params=()):
+        cur = self.cursor()
+        cur.execute(sql, params)
+        return cur
+
+    def commit(self):
+        self._conn.commit()
+
+    def close(self):
+        self._conn.close()
+
+
+def _translate_sqlite_to_pg(sql: str) -> str:
+    s = sql.strip()
+    m = re.match(r"PRAGMA\s+table_info\((\w+)\)", s, re.IGNORECASE)
+    if m:
+        tbl = m.group(1)
+        return f"SELECT column_name AS name FROM information_schema.columns WHERE table_name = '{tbl}'"
+    s = re.sub(r"INTEGER\s+PRIMARY\s+KEY\s+AUTOINCREMENT", "SERIAL PRIMARY KEY", s, flags=re.IGNORECASE)
+    if re.match(r"INSERT\s+OR\s+IGNORE\s+INTO", s, re.IGNORECASE):
+        s = re.sub(r"INSERT\s+OR\s+IGNORE\s+INTO", "INSERT INTO", s, count=1, flags=re.IGNORECASE)
+        if "ON CONFLICT" not in s.upper():
+            s = s.rstrip().rstrip(";") + " ON CONFLICT DO NOTHING"
+    s = s.replace("?", "%s")
+    return s
+
+
+def get_conn():
+    db_url = os.environ.get("DATABASE_URL", "").strip()
+    if db_url:
+        if psycopg2 is None:
+            raise RuntimeError("psycopg2-binary 未安裝，無法連線 PostgreSQL")
+        if db_url.startswith("postgres://"):
+            db_url = "postgresql://" + db_url[len("postgres://"):]
+        raw = psycopg2.connect(db_url)
+        return _PgConnWrapper(raw)
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
     return conn
