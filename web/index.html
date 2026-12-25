@@ -185,10 +185,13 @@
       <h3>修改一般會員資料</h3>
       <form id="adminEditForm">
         <input type="hidden" id="adminEditId" />
+        <label>玩家 UID<input type="text" id="adminEditUid" required /></label>
         <label>會員帳號<input type="text" id="adminEditAccount" required /></label>
         <label>會員姓名<input type="text" id="adminEditName" required /></label>
         <label>會員密碼<input type="text" id="adminEditPassword" required /></label>
         <label>連絡電話<input type="text" id="adminEditPhone" required /></label>
+        <label>一般貨幣<input type="number" id="adminEditCurrency" min="0" /></label>
+        <label>特殊貨幣<input type="number" id="adminEditSpecialCurrency" min="0" /></label>
         <div class="btn-row">
           <button type="submit" class="btn primary">確認修改</button>
           <button type="button" id="adminEditCancel" class="btn secondary">取消</button>

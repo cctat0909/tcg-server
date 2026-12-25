@@ -213,10 +213,13 @@ $("adminResetSearchBtn").addEventListener("click", () => {
 
 function openAdminEdit(m) {
   $("adminEditId").value = m.id;
+  $("adminEditUid").value = m.uid || "";
   $("adminEditAccount").value = m.account;
   $("adminEditName").value = m.name;
   $("adminEditPassword").value = m.password;
   $("adminEditPhone").value = m.phone;
+  $("adminEditCurrency").value = m.currency ?? 0;
+  $("adminEditSpecialCurrency").value = m.special_currency ?? 0;
   $("adminEditModal").classList.remove("hidden");
 }
 $("adminEditCancel").addEventListener("click", () => $("adminEditModal").classList.add("hidden"));
@@ -228,10 +231,13 @@ $("adminEditForm").addEventListener("submit", async (e) => {
     const res = await api(`/api/admin/members/${id}`, {
       method: "PUT",
       body: JSON.stringify({
+        uid: $("adminEditUid").value,
         account: $("adminEditAccount").value,
         name: $("adminEditName").value,
         password: $("adminEditPassword").value,
         phone: $("adminEditPhone").value,
+        currency: parseInt($("adminEditCurrency").value, 10) || 0,
+        special_currency: parseInt($("adminEditSpecialCurrency").value, 10) || 0,
       }),
     });
     $("adminEditModal").classList.add("hidden");

@@ -93,6 +93,9 @@ class UpdateMemberRequest(BaseModel):
     name: str
     password: str
     phone: str
+    uid: Optional[str] = None
+    currency: Optional[int] = None
+    special_currency: Optional[int] = None
 
 
 class MatchLogUploadRequest(BaseModel):
@@ -797,10 +800,24 @@ def admin_update_member(
         conn.close()
         raise HTTPException(status_code=409, detail="修改失敗：此帳號已經被其他會員使用！")
 
+    new_uid = (req.uid.strip() if req.uid is not None else "") or target["uid"]
+    if new_uid != target["uid"]:
+        uid_conflict = conn.execute(
+            "SELECT id FROM members WHERE uid = ? AND id != ?", (new_uid, member_id)
+        ).fetchone()
+        if uid_conflict:
+            conn.close()
+            raise HTTPException(status_code=409, detail="修改失敗：此 UID 已經被其他會員使用！")
+
+    new_currency = req.currency if req.currency is not None else target["currency"]
+    new_special = req.special_currency if req.special_currency is not None else (target["special_currency"] if "special_currency" in target.keys() else 0)
+
     conn.execute(
-        "UPDATE members SET account = ?, name = ?, password = ?, phone = ? WHERE id = ?",
-        (acc, name, pwd, phone, member_id),
+        "UPDATE members SET uid = ?, account = ?, name = ?, password = ?, phone = ?, currency = ?, special_currency = ? WHERE id = ?",
+        (new_uid, acc, name, pwd, phone, new_currency, new_special, member_id),
     )
+    if new_uid != target["uid"]:
+        conn.execute("UPDATE match_logs SET member_uid = ? WHERE member_uid = ?", (new_uid, target["uid"]))
     conn.commit()
     row = conn.execute("SELECT * FROM members WHERE id = ?", (member_id,)).fetchone()
     conn.close()
