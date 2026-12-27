@@ -1195,7 +1195,7 @@ def admin_send_mail(req: SendMailRequest, authorization: Optional[str] = Header(
 
 @app.get("/api/mails/me")
 def get_my_mails(authorization: Optional[str] = Header(default=None)):
-    member = require_member(authorization)
+    member = get_current_member(authorization)
     conn = get_conn()
     rows = conn.execute(
         """
@@ -1228,7 +1228,7 @@ def get_my_mails(authorization: Optional[str] = Header(default=None)):
 
 @app.post("/api/mails/claim_all")
 def claim_all_mails(authorization: Optional[str] = Header(default=None)):
-    member = require_member(authorization)
+    member = get_current_member(authorization)
     conn = get_conn()
     rows = conn.execute(
         """
