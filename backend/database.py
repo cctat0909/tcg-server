@@ -48,7 +48,7 @@ class _PgCursorWrapper:
             pg_sql.lstrip().upper().startswith("INSERT INTO ")
             and "RETURNING" not in pg_sql.upper()
             and "ON CONFLICT" not in pg_sql.upper()
-            and any(t in pg_sql.lower() for t in ("into members", "into daily_quests", "into owned_cards", "into match_logs", "into player_decks"))
+            and any(t in pg_sql.lower() for t in ("into members", "into daily_quests", "into owned_cards", "into match_logs"))
         )
         if wants_id:
             pg_sql = pg_sql.rstrip().rstrip(";") + " RETURNING id"

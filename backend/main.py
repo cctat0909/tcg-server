@@ -617,13 +617,14 @@ def sync_gacha_draw(req: GachaSyncDrawRequest, authorization: Optional[str] = He
         ).fetchone()
         owned = r["count"] if r else 0
         if owned < 3:
+            new_cnt = min(3, owned + 1)
             conn.execute(
                 """
                 INSERT INTO player_cards (member_id, card_id, count, effect_tier)
-                VALUES (?, ?, 1, 0)
-                ON CONFLICT(member_id, card_id) DO UPDATE SET count = MIN(3, count + 1)
+                VALUES (?, ?, ?, 0)
+                ON CONFLICT(member_id, card_id) DO UPDATE SET count = ?
                 """,
-                (member["id"], cid),
+                (member["id"], cid, new_cnt, new_cnt),
             )
         else:
             cur_sp += max(0, req.overflow_special_currency)
