@@ -94,7 +94,7 @@ def _translate_sqlite_to_pg(sql: str) -> str:
     m = re.match(r"PRAGMA\s+table_info\((\w+)\)", s, re.IGNORECASE)
     if m:
         tbl = m.group(1)
-        return f"SELECT column_name AS name FROM information_schema.columns WHERE table_name = '{tbl}'"
+        return f"SELECT 0 AS cid, column_name AS name FROM information_schema.columns WHERE table_name = '{tbl}'"
     s = re.sub(r"INTEGER\s+PRIMARY\s+KEY\s+AUTOINCREMENT", "SERIAL PRIMARY KEY", s, flags=re.IGNORECASE)
     if re.match(r"INSERT\s+OR\s+IGNORE\s+INTO", s, re.IGNORECASE):
         s = re.sub(r"INSERT\s+OR\s+IGNORE\s+INTO", "INSERT INTO", s, count=1, flags=re.IGNORECASE)

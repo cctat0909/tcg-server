@@ -214,7 +214,7 @@ def logout(authorization: Optional[str] = Header(default=None)):
 
 
 def _ensure_guest_columns(conn):
-    cols = {r[1] for r in conn.execute("PRAGMA table_info(members)").fetchall()}
+    cols = {r["name"] for r in conn.execute("PRAGMA table_info(members)").fetchall()}
     if "device_id" not in cols:
         conn.execute("ALTER TABLE members ADD COLUMN device_id TEXT DEFAULT ''")
     if "google_email" not in cols:
