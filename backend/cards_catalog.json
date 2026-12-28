@@ -2,7 +2,7 @@
   {
     "id": "A0001",
     "name": "曙光騎士・亞瑟",
-    "category": 0,
+    "category": "主戰卡",
     "pack": "",
     "cost": 0,
     "attack": 2000,
@@ -12,12 +12,12 @@
       "奇幻"
     ],
     "description": "【常規主戰】無條件召喚。\n【聖劍突刺】(C2)：對敵方作戰區 1 名角色造成 2200 點攻擊力傷害。\n【騎士護盾】(C1｜敵回合可)：使自身獲得【防護】。\n【戰場急救】(C2)：恢復我方 1 名存活角色 1000 點生命（可超過上限）。\n【曙光破陣】(C4)：對敵方全體先鋒造成 1600 點固定傷害。",
-    "image_url": ""
+    "image_url": "/static/cards/A0001.png"
   },
   {
     "id": "A0002",
     "name": "星界導師・莉雅",
-    "category": 0,
+    "category": "主戰卡",
     "pack": "",
     "cost": 0,
     "attack": 1800,
@@ -27,12 +27,12 @@
       "星界"
     ],
     "description": "【常規主戰】無條件召喚。\n【星光飛彈】(C2)：對敵方作戰區 1 名角色造成 1800 點固定傷害。\n【星辰占卜】(C2)：從牌庫抽取 1 張牌。\n【星幕庇護】(C2｜敵回合可)：使我方 1 名存活角色獲得【防護】。\n【星殞射線】(C4)：對敵方前場 1 名角色造成 3200 點固定傷害（具貫通）。",
-    "image_url": ""
+    "image_url": "/static/cards/A0002.png"
   },
   {
     "id": "A0003",
     "name": "蒸氣機甲師・凱恩",
-    "category": 0,
+    "category": "主戰卡",
     "pack": "",
     "cost": 0,
     "attack": 2000,
@@ -42,12 +42,12 @@
       "機械"
     ],
     "description": "【常規主戰】無條件召喚。\n【蒸氣連射】(C2)：對敵方作戰區 1 名角色造成 1100 點攻擊力傷害（共 2 段）。\n【超頻指令】(C2)：使我方全體前場角色攻擊力 +300。\n【緊急維修】(C2｜敵回合可)：恢復自身 1000 點生命（可超過上限）。\n【高壓主砲】(C4)：對敵方前場 1 名角色造成 3400 點攻擊力傷害。",
-    "image_url": ""
+    "image_url": "/static/cards/A0003.png"
   },
   {
     "id": "A0004",
     "name": "影刃遊俠・夜嵐",
-    "category": 0,
+    "category": "主戰卡",
     "pack": "",
     "cost": 0,
     "attack": 2200,
@@ -57,12 +57,12 @@
       "暗影"
     ],
     "description": "【常規主戰】無條件召喚。\n【影襲】(C2)：對敵方作戰區 1 名角色造成 2000 點攻擊力傷害（具貫通）。\n【替身反擊】(C2｜敵回合可)：反射 1400 點傷害至敵方前場 1 名角色。\n【暗影召集】(C2)：從牌庫檢索 1 張先鋒卡加入手牌。\n【千刃絕殺】(C4)：對敵方前場 1 名角色造成 1700 點攻擊力傷害（共 2 段）（具貫通）。",
-    "image_url": ""
+    "image_url": "/static/cards/A0004.png"
   },
   {
     "id": "A_P1-0001",
     "name": "蒼穹龍騎士・凱爾",
-    "category": 0,
+    "category": "主戰卡",
     "pack": "",
     "cost": 0,
     "attack": 2200,
@@ -72,12 +72,12 @@
       "常規龍騎士"
     ],
     "description": "【常規主戰】無條件召喚。擅長檢索巨龍與防禦反擊。\n【龍槍突刺】(C2)：對敵方作戰區 1 名角色造成 2500 點攻擊力傷害。\n【龍翼護衛】(C1｜敵回合可)：使自身獲得【防護】。\n【喚龍號令】(C2)：從牌庫檢索 1 張【巨龍】先鋒卡加入手牌。\n【裂空俯衝】(C4)：對敵方全體先鋒造成 2000 點固定傷害。",
-    "image_url": ""
+    "image_url": "/static/cards/A_P1-0001.png"
   },
   {
     "id": "A_P1-0002",
     "name": "熾炎龍騎士・蕾娜",
-    "category": 0,
+    "category": "主戰卡",
     "pack": "",
     "cost": 0,
     "attack": 2400,
@@ -87,12 +87,12 @@
       "常規龍騎士"
     ],
     "description": "【常規主戰】無條件召喚。擅長全體加攻與巨龍連動貫通輸出。\n【炎槍連擊】(C2)：自身獲得【額外攻擊】（可普通攻擊兩次）。\n【龍血鼓舞】(C2)：使我方全體作戰區角色ATK +400。\n【熾熱庇護】(C2｜敵回合可)：恢復我方 1 名存活角色 1000 點生命（可超過上限）。\n【赤龍破陣】(C4)：指定敵方 1 張作戰區單位，依我方場上【巨龍】數量每張造成 500 點貫通傷害。",
-    "image_url": ""
+    "image_url": "/static/cards/A_P1-0002.png"
   },
   {
     "id": "A_P1-0003",
     "name": "天穹騎龍王・阿斯特拉",
-    "category": 0,
+    "category": "主戰卡",
     "pack": "",
     "cost": 0,
     "attack": 0,
@@ -102,12 +102,12 @@
       "高階龍騎士"
     ],
     "description": "{召喚條件} 場上存在常規【龍騎士】主戰與【巨龍】先鋒／戰術角色且有 2 格空備戰區時，將兩者移入備戰區作為裝備召喚；ATK/HP 等於兩素材原始數值總和（裝備離場不降數值）。\n非普攻技能須場上存在對應標籤裝備方可發動。\n【騎士霸槍】(C2)：【需裝備：常規龍騎士】對敵方作戰區 1 名角色造成 3500 點ATK傷害（具貫通）。\n【龍皇吐息】(C5)：【需裝備：巨龍】破壞敵方全部備戰區卡。\n【龍鱗結界】(C2｜敵回合可)：【需裝備：巨龍】送墓我方場上 1 張【巨龍】，自身HP增加 1500。\n【天穹終焉斬】(C5)：【需裝備：常規龍騎士＋巨龍】對敵方作戰區 1 名角色造成 6000 點ATK傷害（具貫通）。",
-    "image_url": ""
+    "image_url": "/static/cards/A_P1-0003.png"
   },
   {
     "id": "A_P1-0004",
     "name": "龍化覺醒・巴哈姆特騎士",
-    "category": 0,
+    "category": "主戰卡",
     "pack": "",
     "cost": 0,
     "attack": 4400,
@@ -117,12 +117,12 @@
       "高階龍騎士"
     ],
     "description": "{召喚條件} 將場上常規【龍騎士】主戰與【巨龍】先鋒／戰術角色疊放於此卡底下召喚。進入戰鬥不能後的下一動視為戰鬥破壞送墓，並免費召回底下素材回場。\n【龍爪撕裂】(C2)：送墓手牌 1 張【巨龍】，指定敵方 1 名先鋒造成等同該巨龍ATK的傷害。\n【龍威咆哮】(C2)：使我方全體作戰區的【龍騎士】與【巨龍】ATK +600。\n【逆鱗反擊】(C3｜敵回合可)：此卡受到傷害時可發動，對攻擊對象反射等同自身受到的傷害。\n【滅世龍炎】(C8)：對敵方全體先鋒造成 4600 點貫通效果傷害，並解除自身變身狀態（召回底下素材回場）。",
-    "image_url": ""
+    "image_url": "/static/cards/A_P1-0004.png"
   },
   {
     "id": "A_P1-0005",
     "name": "斷鱗獵手・格雷",
-    "category": 0,
+    "category": "主戰卡",
     "pack": "",
     "cost": 0,
     "attack": 2300,
@@ -136,7 +136,7 @@
   {
     "id": "A_P1-0006",
     "name": "銀弩隊長・維拉",
-    "category": 0,
+    "category": "主戰卡",
     "pack": "",
     "cost": 0,
     "attack": 2100,
@@ -145,12 +145,12 @@
       "獵龍人"
     ],
     "description": "【常規主戰】無條件召喚。此卡存在於作戰區，我方不能召喚【獵龍人】以外的主戰卡。 【精準狙擊】(C3)：指定敵方單體造成 1700 傷害（自身有裝備時追加 800 傷害）。 【素材爆破】(C2)：【送墓我方備戰區 1 張裝備】指定敵方場上 1 張卡片直接破壞送墓（無視防護）。 【戰地補給】(C1)：【送墓我方備戰區 1 張裝備】從牌庫抽取 2 張牌。 【掩護射擊】(C2｜敵回合可｜此卡一回合一次)：指定我方 1 名先鋒獲得【防護】，並扣除敵方ATK最高的角色卡 700 HP（並列最高時由玩家擇一）。",
-    "image_url": ""
+    "image_url": "/static/cards/A_P1-0006.png"
   },
   {
     "id": "A_P2-0001",
     "name": "零號指揮官",
-    "category": 0,
+    "category": "主戰卡",
     "pack": "",
     "cost": 0,
     "attack": 2000,
@@ -165,7 +165,7 @@
   {
     "id": "A_P2-0002",
     "name": "零號指揮官・戰場模式",
-    "category": 0,
+    "category": "主戰卡",
     "pack": "",
     "cost": 0,
     "attack": 4500,
@@ -180,7 +180,7 @@
   {
     "id": "A_P2-0003",
     "name": "穹頂執行機・德爾塔",
-    "category": 0,
+    "category": "主戰卡",
     "pack": "",
     "cost": 0,
     "attack": 2200,
@@ -195,7 +195,7 @@
   {
     "id": "A_P2-0004",
     "name": "穹頂鎮壓裝甲・西格瑪",
-    "category": 0,
+    "category": "主戰卡",
     "pack": "",
     "cost": 0,
     "attack": 1200,
@@ -210,7 +210,7 @@
   {
     "id": "A_P2-0005",
     "name": "穹頂天網霸主・歐米茄",
-    "category": 0,
+    "category": "主戰卡",
     "pack": "",
     "cost": 0,
     "attack": 1600,
@@ -225,7 +225,7 @@
   {
     "id": "A_P3-0001",
     "name": "咒靈師・恆遠",
-    "category": 0,
+    "category": "主戰卡",
     "pack": "",
     "cost": 0,
     "attack": 2100,
@@ -239,7 +239,7 @@
   {
     "id": "A_P3-0002",
     "name": "百鬼之主・酒吞童子",
-    "category": 0,
+    "category": "主戰卡",
     "pack": "",
     "cost": 0,
     "attack": 2900,
@@ -253,7 +253,7 @@
   {
     "id": "A_P3-0003",
     "name": "九尾妖狐・玉藻前",
-    "category": 0,
+    "category": "主戰卡",
     "pack": "",
     "cost": 0,
     "attack": 2600,
@@ -267,7 +267,7 @@
   {
     "id": "A_P3-0004",
     "name": "鞍馬大天狗",
-    "category": 0,
+    "category": "主戰卡",
     "pack": "",
     "cost": 0,
     "attack": 2700,
@@ -281,7 +281,7 @@
   {
     "id": "A_P3-0005",
     "name": "羅生門・茨木童子",
-    "category": 0,
+    "category": "主戰卡",
     "pack": "",
     "cost": 0,
     "attack": 3000,
@@ -295,7 +295,7 @@
   {
     "id": "A_P3-0006",
     "name": "鈴鹿山・大嶽丸",
-    "category": 0,
+    "category": "主戰卡",
     "pack": "",
     "cost": 0,
     "attack": 2800,
@@ -309,7 +309,7 @@
   {
     "id": "A_P3-0007",
     "name": "百鬼總大將・滑頭鬼",
-    "category": 0,
+    "category": "主戰卡",
     "pack": "",
     "cost": 0,
     "attack": 2400,
@@ -323,7 +323,7 @@
   {
     "id": "A_P3-0008",
     "name": "幽夜・姑獲鳥",
-    "category": 0,
+    "category": "主戰卡",
     "pack": "",
     "cost": 0,
     "attack": 2700,
@@ -337,7 +337,7 @@
   {
     "id": "A_P3-0009",
     "name": "災厄巨蛇・八岐大蛇",
-    "category": 0,
+    "category": "主戰卡",
     "pack": "",
     "cost": 0,
     "attack": 2900,
@@ -351,7 +351,7 @@
   {
     "id": "B0001",
     "name": "見習斥候",
-    "category": 1,
+    "category": "先鋒卡",
     "pack": "",
     "cost": 1,
     "attack": 550,
@@ -361,12 +361,12 @@
       "奇幻"
     ],
     "description": "【加速】",
-    "image_url": ""
+    "image_url": "/static/cards/B0001.png"
   },
   {
     "id": "B0002",
     "name": "齒輪偵察機",
-    "category": 1,
+    "category": "先鋒卡",
     "pack": "",
     "cost": 1,
     "attack": 400,
@@ -376,12 +376,12 @@
       "機械"
     ],
     "description": "【隱藏】",
-    "image_url": ""
+    "image_url": "/static/cards/B0002.png"
   },
   {
     "id": "B0003",
     "name": "荒野疾風狼",
-    "category": 1,
+    "category": "先鋒卡",
     "pack": "",
     "cost": 2,
     "attack": 900,
@@ -391,12 +391,12 @@
       "荒野"
     ],
     "description": "【加速】",
-    "image_url": ""
+    "image_url": "/static/cards/B0003.png"
   },
   {
     "id": "B0004",
     "name": "城塞盾衛",
-    "category": 1,
+    "category": "先鋒卡",
     "pack": "",
     "cost": 2,
     "attack": 650,
@@ -406,12 +406,12 @@
       "奇幻"
     ],
     "description": "【嘲諷】",
-    "image_url": ""
+    "image_url": "/static/cards/B0004.png"
   },
   {
     "id": "B0005",
     "name": "暗影刺客",
-    "category": 1,
+    "category": "先鋒卡",
     "pack": "",
     "cost": 3,
     "attack": 1250,
@@ -421,12 +421,12 @@
       "暗影"
     ],
     "description": "【隱藏】、【貫通】。",
-    "image_url": ""
+    "image_url": "/static/cards/B0005.png"
   },
   {
     "id": "B0006",
     "name": "蒸氣護衛兵",
-    "category": 1,
+    "category": "先鋒卡",
     "pack": "",
     "cost": 3,
     "attack": 1000,
@@ -436,12 +436,12 @@
       "機械"
     ],
     "description": "【嘲諷】",
-    "image_url": ""
+    "image_url": "/static/cards/B0006.png"
   },
   {
     "id": "B0007",
     "name": "星界魔導兵",
-    "category": 1,
+    "category": "先鋒卡",
     "pack": "",
     "cost": 4,
     "attack": 1250,
@@ -451,12 +451,12 @@
       "星界"
     ],
     "description": "【防護】",
-    "image_url": ""
+    "image_url": "/static/cards/B0007.png"
   },
   {
     "id": "B0008",
     "name": "雙刃狂戰士",
-    "category": 1,
+    "category": "先鋒卡",
     "pack": "",
     "cost": 4,
     "attack": 1200,
@@ -466,12 +466,12 @@
       "荒野"
     ],
     "description": "【額外攻擊】每回合可攻擊 2 次。",
-    "image_url": ""
+    "image_url": "/static/cards/B0008.png"
   },
   {
     "id": "B0009",
     "name": "聖殿重騎兵",
-    "category": 1,
+    "category": "先鋒卡",
     "pack": "",
     "cost": 5,
     "attack": 1450,
@@ -481,12 +481,12 @@
       "奇幻"
     ],
     "description": "【突破】",
-    "image_url": ""
+    "image_url": "/static/cards/B0009.png"
   },
   {
     "id": "B000A",
     "name": "裝甲攻城機兵",
-    "category": 1,
+    "category": "先鋒卡",
     "pack": "",
     "cost": 6,
     "attack": 1700,
@@ -496,12 +496,12 @@
       "機械"
     ],
     "description": "【貫通】、【嘲諷】。",
-    "image_url": ""
+    "image_url": "/static/cards/B000A.png"
   },
   {
     "id": "B000B",
     "name": "星穹守護巨像",
-    "category": 1,
+    "category": "先鋒卡",
     "pack": "",
     "cost": 7,
     "attack": 1950,
@@ -511,12 +511,12 @@
       "星界"
     ],
     "description": "{此卡存在於作戰區} 我方全體單位 ATK +200。 【防護】。",
-    "image_url": ""
+    "image_url": "/static/cards/B000B.png"
   },
   {
     "id": "B000C",
     "name": "蒼炎猛獁象王",
-    "category": 1,
+    "category": "先鋒卡",
     "pack": "",
     "cost": 8,
     "attack": 2250,
@@ -526,12 +526,12 @@
       "荒野"
     ],
     "description": "{此卡存在於作戰區} 我方全體單位 ATK +300。 【突破】。",
-    "image_url": ""
+    "image_url": "/static/cards/B000C.png"
   },
   {
     "id": "B_P1-0001",
     "name": "幼翼風龍",
-    "category": 1,
+    "category": "先鋒卡",
     "pack": "",
     "cost": 2,
     "attack": 900,
@@ -546,7 +546,7 @@
   {
     "id": "B_P1-0002",
     "name": "岩鱗守衛龍",
-    "category": 1,
+    "category": "先鋒卡",
     "pack": "",
     "cost": 3,
     "attack": 500,
@@ -561,7 +561,7 @@
   {
     "id": "B_P1-0003",
     "name": "疾雷飛龍",
-    "category": 1,
+    "category": "先鋒卡",
     "pack": "",
     "cost": 4,
     "attack": 2200,
@@ -571,12 +571,12 @@
       "巨龍"
     ],
     "description": "【發動／此卡一回合一次】Cost 1（此卡攻擊後可發動）：選擇敵方 1 張備戰區卡使其破壞。",
-    "image_url": ""
+    "image_url": "/static/cards/B_P1-0003.png"
   },
   {
     "id": "B_P1-0004",
     "name": "霜息亞龍",
-    "category": 1,
+    "category": "先鋒卡",
     "pack": "",
     "cost": 5,
     "attack": 1800,
@@ -591,7 +591,7 @@
   {
     "id": "B_P1-0005",
     "name": "輝金戰龍",
-    "category": 1,
+    "category": "先鋒卡",
     "pack": "",
     "cost": 6,
     "attack": 2400,
@@ -606,7 +606,7 @@
   {
     "id": "B_P1-0006",
     "name": "煉獄紅龍",
-    "category": 1,
+    "category": "先鋒卡",
     "pack": "",
     "cost": 7,
     "attack": 2400,
@@ -621,7 +621,7 @@
   {
     "id": "B_P1-0007",
     "name": "蒼穹暴風龍",
-    "category": 1,
+    "category": "先鋒卡",
     "pack": "",
     "cost": 8,
     "attack": 2650,
@@ -636,7 +636,7 @@
   {
     "id": "B_P1-0008",
     "name": "太古星穹龍",
-    "category": 1,
+    "category": "先鋒卡",
     "pack": "",
     "cost": 10,
     "attack": 4500,
@@ -646,12 +646,12 @@
       "巨龍"
     ],
     "description": "【召喚限制】此卡僅能以一般召喚形式出場（不可召喚）。\n【場上發動】Cost 0：\n・我方回合：捨棄我方所有手牌並將此卡返回持有者手牌，雙方將場上卡片盡可能返回牌組／額外（雙方各保留 1 張主戰卡）。\n・敵方回合：將此卡返回持有者手牌，本回合我方玩家本體受到的傷害減半。",
-    "image_url": ""
+    "image_url": "/static/cards/B_P1-0008.png"
   },
   {
     "id": "B_P1-0009",
     "name": "獵龍前鋒・雷歐",
-    "category": 1,
+    "category": "先鋒卡",
     "pack": "",
     "cost": 3,
     "attack": 1400,
@@ -665,7 +665,7 @@
   {
     "id": "B_P1-000A",
     "name": "重弩獵龍士・巴克",
-    "category": 1,
+    "category": "先鋒卡",
     "pack": "",
     "cost": 4,
     "attack": 1800,
@@ -679,7 +679,7 @@
   {
     "id": "B_P2-0001",
     "name": "駭客少女・零音",
-    "category": 1,
+    "category": "先鋒卡",
     "pack": "",
     "cost": 2,
     "attack": 850,
@@ -693,7 +693,7 @@
   {
     "id": "B_P2-0002",
     "name": "疾影偵察員・莉莉絲",
-    "category": 1,
+    "category": "先鋒卡",
     "pack": "",
     "cost": 2,
     "attack": 1000,
@@ -707,7 +707,7 @@
   {
     "id": "B_P2-0003",
     "name": "爆破專家・緋紅",
-    "category": 1,
+    "category": "先鋒卡",
     "pack": "",
     "cost": 3,
     "attack": 1200,
@@ -721,7 +721,7 @@
   {
     "id": "B_P2-0004",
     "name": "霓虹狙擊手・夜櫻",
-    "category": 1,
+    "category": "先鋒卡",
     "pack": "",
     "cost": 3,
     "attack": 1350,
@@ -735,7 +735,7 @@
   {
     "id": "B_P2-0005",
     "name": "電磁干擾師・艾莉婭",
-    "category": 1,
+    "category": "先鋒卡",
     "pack": "",
     "cost": 4,
     "attack": 1400,
@@ -749,7 +749,7 @@
   {
     "id": "B_P2-0006",
     "name": "重盾特勤・蕾歐娜",
-    "category": 1,
+    "category": "先鋒卡",
     "pack": "",
     "cost": 4,
     "attack": 1250,
@@ -763,7 +763,7 @@
   {
     "id": "B_P2-0007",
     "name": "突擊副隊長・克蘿伊",
-    "category": 1,
+    "category": "先鋒卡",
     "pack": "",
     "cost": 5,
     "attack": 1500,
@@ -777,7 +777,7 @@
   {
     "id": "B_P2-0008",
     "name": "蒼穹空降兵・雪倫",
-    "category": 1,
+    "category": "先鋒卡",
     "pack": "",
     "cost": 6,
     "attack": 2050,
@@ -791,7 +791,7 @@
   {
     "id": "B_P2-0009",
     "name": "幻影刃舞者・霧切",
-    "category": 1,
+    "category": "先鋒卡",
     "pack": "",
     "cost": 7,
     "attack": 2500,
@@ -805,7 +805,7 @@
   {
     "id": "B_P2-000A",
     "name": "殲滅機甲少女・瓦爾基里",
-    "category": 1,
+    "category": "先鋒卡",
     "pack": "",
     "cost": 8,
     "attack": 2850,
@@ -819,7 +819,7 @@
   {
     "id": "B_P2-000B",
     "name": "穹頂偵查無人機",
-    "category": 1,
+    "category": "先鋒卡",
     "pack": "",
     "cost": 1,
     "attack": 1500,
@@ -833,7 +833,7 @@
   {
     "id": "B_P2-000C",
     "name": "穹頂鎮暴盾機",
-    "category": 1,
+    "category": "先鋒卡",
     "pack": "",
     "cost": 3,
     "attack": 1500,
@@ -847,7 +847,7 @@
   {
     "id": "B_P2-000D",
     "name": "穹頂雷射步兵",
-    "category": 1,
+    "category": "先鋒卡",
     "pack": "",
     "cost": 3,
     "attack": 2000,
@@ -861,7 +861,7 @@
   {
     "id": "B_P2-000E",
     "name": "穹頂重砲機兵",
-    "category": 1,
+    "category": "先鋒卡",
     "pack": "",
     "cost": 4,
     "attack": 1800,
@@ -875,7 +875,7 @@
   {
     "id": "B_P2-000F",
     "name": "穹頂電磁護衛機",
-    "category": 1,
+    "category": "先鋒卡",
     "pack": "",
     "cost": 5,
     "attack": 1600,
@@ -889,7 +889,7 @@
   {
     "id": "B_P2-0010",
     "name": "穹頂母艦",
-    "category": 1,
+    "category": "先鋒卡",
     "pack": "",
     "cost": 6,
     "attack": 500,
@@ -903,7 +903,7 @@
   {
     "id": "B_P3-0001",
     "name": "式神・雷獸鳴神",
-    "category": 1,
+    "category": "先鋒卡",
     "pack": "",
     "cost": 3,
     "attack": 1200,
@@ -918,7 +918,7 @@
   {
     "id": "B_P3-0002",
     "name": "式神・不動明王像",
-    "category": 1,
+    "category": "先鋒卡",
     "pack": "",
     "cost": 4,
     "attack": 1100,
@@ -933,7 +933,7 @@
   {
     "id": "B_P3-0003",
     "name": "十二神將・青龍",
-    "category": 1,
+    "category": "先鋒卡",
     "pack": "",
     "cost": 5,
     "attack": 900,
@@ -948,7 +948,7 @@
   {
     "id": "B_P3-0004",
     "name": "十二神將・朱雀",
-    "category": 1,
+    "category": "先鋒卡",
     "pack": "",
     "cost": 5,
     "attack": 2500,
@@ -963,7 +963,7 @@
   {
     "id": "B_P3-0005",
     "name": "十二神將・天一貴人",
-    "category": 1,
+    "category": "先鋒卡",
     "pack": "",
     "cost": 8,
     "attack": 1500,
@@ -978,7 +978,7 @@
   {
     "id": "B_P3-0006",
     "name": "高天原・天照大御神",
-    "category": 1,
+    "category": "先鋒卡",
     "pack": "",
     "cost": 10,
     "attack": 1500,
@@ -993,7 +993,7 @@
   {
     "id": "B_P3-0007",
     "name": "夜食國・月讀尊",
-    "category": 1,
+    "category": "先鋒卡",
     "pack": "",
     "cost": 10,
     "attack": 2000,
@@ -1008,7 +1008,7 @@
   {
     "id": "B_P3-0008",
     "name": "黃泉骸龍・死龍",
-    "category": 1,
+    "category": "先鋒卡",
     "pack": "",
     "cost": 9,
     "attack": 3000,
@@ -1023,7 +1023,7 @@
   {
     "id": "B_P3-0009",
     "name": "提燈小僧",
-    "category": 1,
+    "category": "先鋒卡",
     "pack": "",
     "cost": 0,
     "attack": 350,
@@ -1037,7 +1037,7 @@
   {
     "id": "B_P3-000A",
     "name": "疾風鐮鼬",
-    "category": 1,
+    "category": "先鋒卡",
     "pack": "",
     "cost": 0,
     "attack": 500,
@@ -1051,7 +1051,7 @@
   {
     "id": "B_P3-000B",
     "name": "冰霜雪女",
-    "category": 1,
+    "category": "先鋒卡",
     "pack": "",
     "cost": 1,
     "attack": 550,
@@ -1065,7 +1065,7 @@
   {
     "id": "B_P3-000C",
     "name": "妖水河童",
-    "category": 1,
+    "category": "先鋒卡",
     "pack": "",
     "cost": 1,
     "attack": 500,
@@ -1079,7 +1079,7 @@
   {
     "id": "B_P3-000D",
     "name": "座敷童子",
-    "category": 1,
+    "category": "先鋒卡",
     "pack": "",
     "cost": 1,
     "attack": 400,
@@ -1093,7 +1093,7 @@
   {
     "id": "B_P3-000E",
     "name": "獨眼小僧",
-    "category": 1,
+    "category": "先鋒卡",
     "pack": "",
     "cost": 2,
     "attack": 700,
@@ -1107,7 +1107,7 @@
   {
     "id": "E0001",
     "name": "鐵製長劍",
-    "category": 4,
+    "category": "裝備卡",
     "pack": "",
     "cost": 1,
     "attack": 500,
@@ -1122,7 +1122,7 @@
   {
     "id": "E0002",
     "name": "橡木圓盾",
-    "category": 4,
+    "category": "裝備卡",
     "pack": "",
     "cost": 1,
     "attack": 0,
@@ -1137,7 +1137,7 @@
   {
     "id": "E0003",
     "name": "蒸氣穿甲槍",
-    "category": 4,
+    "category": "裝備卡",
     "pack": "",
     "cost": 2,
     "attack": 700,
@@ -1152,7 +1152,7 @@
   {
     "id": "E0004",
     "name": "星銀護符",
-    "category": 4,
+    "category": "裝備卡",
     "pack": "",
     "cost": 2,
     "attack": 0,
@@ -1167,7 +1167,7 @@
   {
     "id": "E0005",
     "name": "血牙短匕",
-    "category": 4,
+    "category": "裝備卡",
     "pack": "",
     "cost": 2,
     "attack": 600,
@@ -1182,7 +1182,7 @@
   {
     "id": "E0006",
     "name": "影步靴",
-    "category": 4,
+    "category": "裝備卡",
     "pack": "",
     "cost": 3,
     "attack": 800,
@@ -1197,7 +1197,7 @@
   {
     "id": "E_P1-0001",
     "name": "龍騎長槍",
-    "category": 4,
+    "category": "裝備卡",
     "pack": "",
     "cost": 2,
     "attack": 1000,
@@ -1206,12 +1206,12 @@
       "龍騎士"
     ],
     "description": "【裝備限制：僅限「龍騎士」角色】【裝備】裝備者 ATK +1000 並獲得【貫通】；裝備者攻擊後追加造成 200 傷害給敵方玩家本體。",
-    "image_url": ""
+    "image_url": "/static/cards/E_P1-0001.png"
   },
   {
     "id": "E_P1-0002",
     "name": "古龍鱗盾",
-    "category": 4,
+    "category": "裝備卡",
     "pack": "",
     "cost": 2,
     "attack": 0,
@@ -1220,12 +1220,12 @@
       "龍騎士"
     ],
     "description": "【裝備限制：僅限「龍騎士」角色】【裝備】裝備者 HP +1000。 【發動／此卡一回合一次】Cost 3：給予裝備對象【防護】（持續 1 回合）。",
-    "image_url": ""
+    "image_url": "/static/cards/E_P1-0002.png"
   },
   {
     "id": "E_P1-0003",
     "name": "獵龍短刃",
-    "category": 4,
+    "category": "裝備卡",
     "pack": "",
     "cost": 1,
     "attack": 500,
@@ -1234,12 +1234,12 @@
       "獵龍人"
     ],
     "description": "【裝備限制：僅限「獵龍人」角色】【裝備】裝備者 ATK +500；若攻擊對象為原始 Cost 5 以上的卡，該次攻擊追加 +300 ATK。",
-    "image_url": ""
+    "image_url": "/static/cards/E_P1-0003.png"
   },
   {
     "id": "E_P1-0004",
     "name": "貫鱗重弩",
-    "category": 4,
+    "category": "裝備卡",
     "pack": "",
     "cost": 2,
     "attack": 400,
@@ -1248,12 +1248,12 @@
       "獵龍人"
     ],
     "description": "【裝備限制：僅限「獵龍人」角色】【裝備】裝備者 ATK +400 並獲得【貫通】；攻擊對象為原始 Cost 5 以上的卡時，攻擊結束後對敵方 1 名角色卡造成 400 傷害。",
-    "image_url": ""
+    "image_url": "/static/cards/E_P1-0004.png"
   },
   {
     "id": "E_P1-0005",
     "name": "龍骨護甲",
-    "category": 4,
+    "category": "裝備卡",
     "pack": "",
     "cost": 3,
     "attack": 0,
@@ -1262,12 +1262,12 @@
       "獵龍人"
     ],
     "description": "【裝備限制：僅限「獵龍人」角色】【裝備】裝備者 HP +1200 並獲得【防護】；若裝備者受到非戰鬥類型的傷害，回復裝備者 400 HP。",
-    "image_url": ""
+    "image_url": "/static/cards/E_P1-0005.png"
   },
   {
     "id": "E_P1-0006",
     "name": "捕龍鎖鏈",
-    "category": 4,
+    "category": "裝備卡",
     "pack": "",
     "cost": 4,
     "attack": 0,
@@ -1276,12 +1276,12 @@
       "獵龍人"
     ],
     "description": "【裝備】若裝備對象為【獵龍人】，ATK +1000；反之 ATK -700。\n【發動】Cost 2（裝備對象攻擊後可發動）：選擇場上 1 張角色卡為對象，將此裝備的附著對象轉移至該卡（此卡仍留於我方備戰區）。",
-    "image_url": ""
+    "image_url": "/static/cards/E_P1-0006.png"
   },
   {
     "id": "E_P1-0007",
     "name": "精鋼戰劍",
-    "category": 4,
+    "category": "裝備卡",
     "pack": "",
     "cost": 1,
     "attack": 600,
@@ -1290,12 +1290,12 @@
       "通用"
     ],
     "description": "裝備對象 ATK +600。",
-    "image_url": ""
+    "image_url": "/static/cards/E_P1-0007.png"
   },
   {
     "id": "E_P1-0008",
     "name": "騎士圓盾",
-    "category": 4,
+    "category": "裝備卡",
     "pack": "",
     "cost": 1,
     "attack": 0,
@@ -1309,7 +1309,7 @@
   {
     "id": "E_P2-0001",
     "name": "高周波電漿刃",
-    "category": 4,
+    "category": "裝備卡",
     "pack": "",
     "cost": 2,
     "attack": 700,
@@ -1323,7 +1323,7 @@
   {
     "id": "E_P2-0002",
     "name": "光學迷彩披風",
-    "category": 4,
+    "category": "裝備卡",
     "pack": "",
     "cost": 2,
     "attack": 0,
@@ -1337,7 +1337,7 @@
   {
     "id": "E_P2-0003",
     "name": "財團制式雷射砲",
-    "category": 4,
+    "category": "裝備卡",
     "pack": "",
     "cost": 1,
     "attack": 0,
@@ -1351,7 +1351,7 @@
   {
     "id": "E_P2-0004",
     "name": "奈米裝甲模組",
-    "category": 4,
+    "category": "裝備卡",
     "pack": "",
     "cost": 1,
     "attack": 0,
@@ -1365,7 +1365,7 @@
   {
     "id": "E_P2-0005",
     "name": "賽博單分子刃",
-    "category": 4,
+    "category": "裝備卡",
     "pack": "",
     "cost": 1,
     "attack": 500,
@@ -1379,7 +1379,7 @@
   {
     "id": "E_P2-0006",
     "name": "能量偏轉護盾",
-    "category": 4,
+    "category": "裝備卡",
     "pack": "",
     "cost": 2,
     "attack": 0,
@@ -1393,7 +1393,7 @@
   {
     "id": "E_P3-0005",
     "name": "妖刀斷光",
-    "category": 4,
+    "category": "裝備卡",
     "pack": "",
     "cost": 2,
     "attack": 1500,
@@ -1407,7 +1407,7 @@
   {
     "id": "E_P3-0006",
     "name": "御守結界",
-    "category": 4,
+    "category": "裝備卡",
     "pack": "",
     "cost": 3,
     "attack": 0,
@@ -1421,7 +1421,7 @@
   {
     "id": "N0001",
     "name": "徵召令",
-    "category": 5,
+    "category": "觸發卡",
     "pack": "",
     "cost": 2,
     "attack": 0,
@@ -1435,7 +1435,7 @@
   {
     "id": "N0002",
     "name": "治癒營火",
-    "category": 5,
+    "category": "觸發卡",
     "pack": "",
     "cost": 2,
     "attack": 0,
@@ -1449,7 +1449,7 @@
   {
     "id": "N_P1-0001",
     "name": "龍巢召喚陣",
-    "category": 5,
+    "category": "觸發卡",
     "pack": "",
     "cost": 0,
     "attack": 0,
@@ -1458,12 +1458,12 @@
       "龍騎士"
     ],
     "description": "【觸發支援／留場】Cost 2（我方主要階段 此卡一回合一次）：抽 1 張牌，若抽到【巨龍】角色卡則直接召喚至場上；若召喚的卡片原始 Cost >= 5，此卡送墓。",
-    "image_url": ""
+    "image_url": "/static/cards/N_P1-0001.png"
   },
   {
     "id": "N_P1-0002",
     "name": "獵團再編制",
-    "category": 5,
+    "category": "觸發卡",
     "pack": "",
     "cost": 0,
     "attack": 0,
@@ -1472,12 +1472,12 @@
       "獵龍人"
     ],
     "description": "【發動／留場】Cost 1（此卡一回合一次）：將場上或墓場 1 張【獵龍人】卡片洗回牌庫（主戰／規則回 EX），隨後可選擇墓場 1 張裝備卡加入手牌（可取消）。",
-    "image_url": ""
+    "image_url": "/static/cards/N_P1-0002.png"
   },
   {
     "id": "P0001",
     "name": "戰地醫護官",
-    "category": 2,
+    "category": "戰術角色卡",
     "pack": "",
     "cost": 2,
     "attack": 900,
@@ -1492,7 +1492,7 @@
   {
     "id": "P0002",
     "name": "機械補給無人機",
-    "category": 2,
+    "category": "戰術角色卡",
     "pack": "",
     "cost": 2,
     "attack": 800,
@@ -1507,7 +1507,7 @@
   {
     "id": "P0003",
     "name": "星界信使",
-    "category": 2,
+    "category": "戰術角色卡",
     "pack": "",
     "cost": 3,
     "attack": 1200,
@@ -1522,7 +1522,7 @@
   {
     "id": "P0004",
     "name": "暗影爆破手",
-    "category": 2,
+    "category": "戰術角色卡",
     "pack": "",
     "cost": 3,
     "attack": 1400,
@@ -1537,7 +1537,7 @@
   {
     "id": "P_P1-0001",
     "name": "龍巢孵育幼龍",
-    "category": 2,
+    "category": "戰術角色卡",
     "pack": "",
     "cost": 2,
     "attack": 500,
@@ -1547,12 +1547,12 @@
       "巨龍"
     ],
     "description": "【召喚】可作為【巨龍】合體／變身素材。\n【場上發動】Cost 4：捨棄 1 張手牌，此卡在場上的 Cost 數值上升該捨棄卡的原始 Cost。\n【發動／支援】Cost 2：從牌組檢索 1 張【巨龍】卡片加入手牌，之後可選擇將墓場 1 張【龍騎士】或【巨龍】先鋒卡回收回牌組（可取消不回收）。",
-    "image_url": ""
+    "image_url": "/static/cards/P_P1-0001.png"
   },
   {
     "id": "P_P1-0002",
     "name": "龍醫聖女・艾琳",
-    "category": 2,
+    "category": "戰術角色卡",
     "pack": "",
     "cost": 3,
     "attack": 1200,
@@ -1561,12 +1561,12 @@
       "龍騎士"
     ],
     "description": "【場上發動／敵方回合可】Cost 0（此卡一回合一次）：指定我方 1 名【巨龍】／【龍騎士】為對象回復 1000 HP。 【發動／支援】Cost 3：捨棄 1 張手牌，指定我方 1 張【巨龍】／【龍騎士】角色卡，回復「捨棄卡原始 Cost × 200」的 HP。",
-    "image_url": ""
+    "image_url": "/static/cards/P_P1-0002.png"
   },
   {
     "id": "P_P1-0003",
     "name": "獵團藥師・米亞",
-    "category": 2,
+    "category": "戰術角色卡",
     "pack": "",
     "cost": 3,
     "attack": 1500,
@@ -1580,7 +1580,7 @@
   {
     "id": "P_P1-0004",
     "name": "戰地聖療官・諾亞",
-    "category": 2,
+    "category": "戰術角色卡",
     "pack": "",
     "cost": 3,
     "attack": 1000,
@@ -1589,12 +1589,12 @@
       "獵龍人"
     ],
     "description": "【場上發動／雙方回合 此卡一回合一次】Cost 1：送墓我方場上 1 張裝備，回復我方全體存活單位 200 HP。 【發動／支援】恢復我方全體存活單位 800 HP。",
-    "image_url": ""
+    "image_url": "/static/cards/P_P1-0004.png"
   },
   {
     "id": "P_P2-0001",
     "name": "地下義體醫官・米婭",
-    "category": 2,
+    "category": "戰術角色卡",
     "pack": "",
     "cost": 2,
     "attack": 900,
@@ -1608,7 +1608,7 @@
   {
     "id": "P_P2-0002",
     "name": "情報經紀人・塞拉",
-    "category": 2,
+    "category": "戰術角色卡",
     "pack": "",
     "cost": 3,
     "attack": 1300,
@@ -1622,7 +1622,7 @@
   {
     "id": "P_P3-0001",
     "name": "前鬼",
-    "category": 2,
+    "category": "戰術角色卡",
     "pack": "",
     "cost": 2,
     "attack": 1200,
@@ -1637,7 +1637,7 @@
   {
     "id": "P_P3-0002",
     "name": "後鬼",
-    "category": 2,
+    "category": "戰術角色卡",
     "pack": "",
     "cost": 2,
     "attack": 700,
@@ -1652,7 +1652,7 @@
   {
     "id": "P_P3-0003",
     "name": "左鬼",
-    "category": 2,
+    "category": "戰術角色卡",
     "pack": "",
     "cost": 2,
     "attack": 1000,
@@ -1667,7 +1667,7 @@
   {
     "id": "P_P3-0004",
     "name": "右鬼",
-    "category": 2,
+    "category": "戰術角色卡",
     "pack": "",
     "cost": 2,
     "attack": 1000,
@@ -1682,7 +1682,7 @@
   {
     "id": "R0001",
     "name": "冒險者公會據點",
-    "category": 6,
+    "category": "規則卡",
     "pack": "",
     "cost": 2,
     "attack": 0,
@@ -1691,12 +1691,12 @@
       "基礎"
     ],
     "description": "{此卡存在於備戰區} 我方場上全體單位 ATK +200。",
-    "image_url": ""
+    "image_url": "/static/cards/R0001.png"
   },
   {
     "id": "R0002",
     "name": "星界補給站",
-    "category": 6,
+    "category": "規則卡",
     "pack": "",
     "cost": 2,
     "attack": 0,
@@ -1706,12 +1706,12 @@
       "星界"
     ],
     "description": "【發動／規則】我方主要階段可從牌庫抽取 1 張牌。",
-    "image_url": ""
+    "image_url": "/static/cards/R0002.png"
   },
   {
     "id": "R_P1-0001",
     "name": "巨龍之巔",
-    "category": 6,
+    "category": "規則卡",
     "pack": "",
     "cost": 0,
     "attack": 0,
@@ -1720,12 +1720,12 @@
       "龍騎士"
     ],
     "description": "【規則支援】此卡存在於備戰區，我方【巨龍】／【龍騎士】召喚的當回合 ATK +500（持續 1 回合）。 【發動／此卡一回合一次】Cost 2：將牌頂 2 張卡送墓並抽 1 張牌，若抽到【巨龍】角色卡則該卡 Cost -1。",
-    "image_url": ""
+    "image_url": "/static/cards/R_P1-0001.png"
   },
   {
     "id": "R_P1-0002",
     "name": "獵龍公會總部",
-    "category": 6,
+    "category": "規則卡",
     "pack": "",
     "cost": 0,
     "attack": 0,
@@ -1734,12 +1734,12 @@
       "獵龍人"
     ],
     "description": "【發動／規則】Cost 2（此卡一回合一次）：作戰區無【獵龍人】以外卡片時，從牌組檢索 1 張【獵龍人】卡片加入手牌，且該卡 Cost -1。",
-    "image_url": ""
+    "image_url": "/static/cards/R_P1-0002.png"
   },
   {
     "id": "R_P2-0001",
     "name": "零號加密委託終端",
-    "category": 6,
+    "category": "規則卡",
     "pack": "",
     "cost": 0,
     "attack": 0,
@@ -1753,7 +1753,7 @@
   {
     "id": "R_P2-0002",
     "name": "穹頂量產工廠協議",
-    "category": 6,
+    "category": "規則卡",
     "pack": "",
     "cost": 0,
     "attack": 0,
@@ -1767,7 +1767,7 @@
   {
     "id": "R_P3-0001",
     "name": "八卦移形陣",
-    "category": 6,
+    "category": "規則卡",
     "pack": "",
     "cost": 0,
     "attack": 0,
@@ -1781,7 +1781,7 @@
   {
     "id": "R_P3-0002",
     "name": "逢魔之刻",
-    "category": 6,
+    "category": "規則卡",
     "pack": "",
     "cost": 0,
     "attack": 0,
@@ -1795,7 +1795,7 @@
   {
     "id": "S0001",
     "name": "冒險補給",
-    "category": 3,
+    "category": "即時支援卡",
     "pack": "",
     "cost": 2,
     "attack": 0,
@@ -1809,7 +1809,7 @@
   {
     "id": "S0002",
     "name": "治療藥水",
-    "category": 3,
+    "category": "即時支援卡",
     "pack": "",
     "cost": 1,
     "attack": 0,
@@ -1823,7 +1823,7 @@
   {
     "id": "S0003",
     "name": "戰吼號角",
-    "category": 3,
+    "category": "即時支援卡",
     "pack": "",
     "cost": 2,
     "attack": 0,
@@ -1837,7 +1837,7 @@
   {
     "id": "S0004",
     "name": "魔導火球",
-    "category": 3,
+    "category": "即時支援卡",
     "pack": "",
     "cost": 2,
     "attack": 0,
@@ -1851,7 +1851,7 @@
   {
     "id": "S0005",
     "name": "連鎖閃電",
-    "category": 3,
+    "category": "即時支援卡",
     "pack": "",
     "cost": 3,
     "attack": 0,
@@ -1865,7 +1865,7 @@
   {
     "id": "S0006",
     "name": "精準解體",
-    "category": 3,
+    "category": "即時支援卡",
     "pack": "",
     "cost": 3,
     "attack": 0,
@@ -1879,7 +1879,7 @@
   {
     "id": "S_P1-0001",
     "name": "龍血共鳴",
-    "category": 3,
+    "category": "即時支援卡",
     "pack": "",
     "cost": 4,
     "attack": 0,
@@ -1888,12 +1888,12 @@
       "龍騎士"
     ],
     "description": "【發動／魔法】Cost 4：送墓我方場上 1 張【巨龍】／【龍騎士】發動，依送墓卡種類結算：\n・先鋒卡：我方全體作戰區 ATK +300\n・支援／陷阱：回復我方玩家 300 LP\n・主戰卡：敵方選擇 1 張主戰返回額外牌組；若無法返回，扣除敵方 400 LP 並使敵方隨機 1 張手牌 Cost +2。",
-    "image_url": ""
+    "image_url": "/static/cards/S_P1-0001.png"
   },
   {
     "id": "S_P1-0002",
     "name": "弱點標記",
-    "category": 3,
+    "category": "即時支援卡",
     "pack": "",
     "cost": 2,
     "attack": 0,
@@ -1902,12 +1902,12 @@
       "獵龍人"
     ],
     "description": "【發動／魔法】Cost 2：場上只有【獵龍人】時可發動；指定敵方 1 個對象，移除其所有附加效果（吸血、貫通等後天效果）並造成 500 傷害。",
-    "image_url": ""
+    "image_url": "/static/cards/S_P1-0002.png"
   },
   {
     "id": "S_P1-0003",
     "name": "狩獵整備",
-    "category": 3,
+    "category": "即時支援卡",
     "pack": "",
     "cost": 1,
     "attack": 0,
@@ -1916,12 +1916,12 @@
       "獵龍人"
     ],
     "description": "【發動／魔法】Cost 1：從牌組檢索【獵龍人】角色卡與裝備卡各 1 張加入手牌。",
-    "image_url": ""
+    "image_url": "/static/cards/S_P1-0003.png"
   },
   {
     "id": "S_P1-0004",
     "name": "戰術補給箱",
-    "category": 3,
+    "category": "即時支援卡",
     "pack": "",
     "cost": 2,
     "attack": 0,
@@ -1930,12 +1930,12 @@
       "通用"
     ],
     "description": "【發動】從牌庫抽取 2 張牌。",
-    "image_url": ""
+    "image_url": "/static/cards/S_P1-0004.png"
   },
   {
     "id": "S_P1-0005",
     "name": "急救藥劑",
-    "category": 3,
+    "category": "即時支援卡",
     "pack": "",
     "cost": 1,
     "attack": 0,
@@ -1944,12 +1944,12 @@
       "通用"
     ],
     "description": "【發動】恢復我方 1 名單位 1800 HP。",
-    "image_url": ""
+    "image_url": "/static/cards/S_P1-0005.png"
   },
   {
     "id": "S_P2-0001",
     "name": "緊急武裝空投",
-    "category": 3,
+    "category": "即時支援卡",
     "pack": "",
     "cost": 2,
     "attack": 0,
@@ -1963,7 +1963,7 @@
   {
     "id": "S_P2-0002",
     "name": "超頻神經同步",
-    "category": 3,
+    "category": "即時支援卡",
     "pack": "",
     "cost": 3,
     "attack": 0,
@@ -1977,7 +1977,7 @@
   {
     "id": "S_P2-0003",
     "name": "緊急量產調度",
-    "category": 3,
+    "category": "即時支援卡",
     "pack": "",
     "cost": 1,
     "attack": 0,
@@ -1991,7 +1991,7 @@
   {
     "id": "S_P2-0004",
     "name": "數據歸檔回收",
-    "category": 3,
+    "category": "即時支援卡",
     "pack": "",
     "cost": 2,
     "attack": 0,
@@ -2005,7 +2005,7 @@
   {
     "id": "S_P2-0005",
     "name": "黑市數據交換",
-    "category": 3,
+    "category": "即時支援卡",
     "pack": "",
     "cost": 1,
     "attack": 0,
@@ -2019,7 +2019,7 @@
   {
     "id": "S_P2-0006",
     "name": "奈米修復劑",
-    "category": 3,
+    "category": "即時支援卡",
     "pack": "",
     "cost": 2,
     "attack": 0,
@@ -2033,7 +2033,7 @@
   {
     "id": "S_P3-0001",
     "name": "式神召喚符",
-    "category": 3,
+    "category": "即時支援卡",
     "pack": "",
     "cost": 3,
     "attack": 0,
@@ -2047,7 +2047,7 @@
   {
     "id": "S_P3-0002",
     "name": "四鬼歸位陣",
-    "category": 3,
+    "category": "即時支援卡",
     "pack": "",
     "cost": 2,
     "attack": 0,
@@ -2061,7 +2061,7 @@
   {
     "id": "S_P3-0003",
     "name": "靈力共鳴",
-    "category": 3,
+    "category": "即時支援卡",
     "pack": "",
     "cost": 2,
     "attack": 0,
@@ -2076,7 +2076,7 @@
   {
     "id": "S_P3-0004",
     "name": "破魔淨化符",
-    "category": 3,
+    "category": "即時支援卡",
     "pack": "",
     "cost": 1,
     "attack": 0,
@@ -2090,7 +2090,7 @@
   {
     "id": "S_P3-0007",
     "name": "靈泉甘露",
-    "category": 3,
+    "category": "即時支援卡",
     "pack": "",
     "cost": 2,
     "attack": 0,
@@ -2104,7 +2104,7 @@
   {
     "id": "S_P3-0008",
     "name": "占卜神籤",
-    "category": 3,
+    "category": "即時支援卡",
     "pack": "",
     "cost": 1,
     "attack": 0,
@@ -2118,7 +2118,7 @@
   {
     "id": "T0001",
     "name": "鋼鐵格擋",
-    "category": 7,
+    "category": "陷阱卡",
     "pack": "",
     "cost": 1,
     "attack": 0,
@@ -2132,7 +2132,7 @@
   {
     "id": "T0002",
     "name": "尖刺陷阱",
-    "category": 7,
+    "category": "陷阱卡",
     "pack": "",
     "cost": 1,
     "attack": 0,
@@ -2146,7 +2146,7 @@
   {
     "id": "T0003",
     "name": "緊急包紮",
-    "category": 7,
+    "category": "陷阱卡",
     "pack": "",
     "cost": 1,
     "attack": 0,
@@ -2160,7 +2160,7 @@
   {
     "id": "T0004",
     "name": "伏擊處決",
-    "category": 7,
+    "category": "陷阱卡",
     "pack": "",
     "cost": 3,
     "attack": 0,
@@ -2174,7 +2174,7 @@
   {
     "id": "T_P1-0001",
     "name": "逆鱗反衝",
-    "category": 7,
+    "category": "陷阱卡",
     "pack": "",
     "cost": 1,
     "attack": 0,
@@ -2183,12 +2183,12 @@
       "龍騎士"
     ],
     "description": "【發動／陷阱】Cost 1：將牌頂 3 張卡送墓，對敵方全體先鋒造成 1000 傷害；若於敵方回合開啟，追加「送墓卡片 Cost 合計 × 200」的傷害。",
-    "image_url": ""
+    "image_url": "/static/cards/T_P1-0001.png"
   },
   {
     "id": "T_P1-0002",
     "name": "龍鱗代償結界",
-    "category": 7,
+    "category": "陷阱卡",
     "pack": "",
     "cost": 2,
     "attack": 0,
@@ -2197,12 +2197,12 @@
       "獵龍人"
     ],
     "description": "【發動／陷阱】Cost 2（僅能於敵方回合翻開發動）：送墓我方備戰區 1 張裝備，指定敵方 1 個對象使其ATK歸 0。\n【遺言】若此卡被敵方破壞送墓，破壞敵方原始 Cost 6 以上的所有先鋒。",
-    "image_url": ""
+    "image_url": "/static/cards/T_P1-0002.png"
   },
   {
     "id": "T_P1-0003",
     "name": "緊急迴避",
-    "category": 7,
+    "category": "陷阱卡",
     "pack": "",
     "cost": 1,
     "attack": 0,
@@ -2211,12 +2211,12 @@
       "通用"
     ],
     "description": "【發動／陷阱】對手攻擊後發動：指定我方 1 名單位獲得【緊急迴避】（下次此卡被攻擊時，受擊方與攻擊方的攻擊力歸零，攻擊結算後回復）。",
-    "image_url": ""
+    "image_url": "/static/cards/T_P1-0003.png"
   },
   {
     "id": "T_P2-0001",
     "name": "EMP 脈衝反制",
-    "category": 7,
+    "category": "陷阱卡",
     "pack": "",
     "cost": 1,
     "attack": 0,
@@ -2230,7 +2230,7 @@
   {
     "id": "T_P2-0002",
     "name": "天網防衛網",
-    "category": 7,
+    "category": "陷阱卡",
     "pack": "",
     "cost": 1,
     "attack": 0,
@@ -2244,7 +2244,7 @@
   {
     "id": "T_P2-0003",
     "name": "緊急彈射救援",
-    "category": 7,
+    "category": "陷阱卡",
     "pack": "",
     "cost": 5,
     "attack": 0,
@@ -2259,7 +2259,7 @@
   {
     "id": "T_P3-0001",
     "name": "反噬結界",
-    "category": 7,
+    "category": "陷阱卡",
     "pack": "",
     "cost": 2,
     "attack": 0,
@@ -2273,7 +2273,7 @@
   {
     "id": "T_P3-0002",
     "name": "替身紙人",
-    "category": 7,
+    "category": "陷阱卡",
     "pack": "",
     "cost": 1,
     "attack": 0,
@@ -2287,7 +2287,7 @@
   {
     "id": "T_P3-0004",
     "name": "霧隱之術",
-    "category": 7,
+    "category": "陷阱卡",
     "pack": "",
     "cost": 3,
     "attack": 0,
