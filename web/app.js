@@ -202,6 +202,7 @@ async function loadAdminMembers(keyword = "") {
       tr.querySelector(".del-btn").addEventListener("click", () => handleAdminDelete(m));
       tbody.appendChild(tr);
     });
+    loadAdminMails();
   } catch (err) { showToast(err.message, true); }
 }
 
@@ -224,6 +225,47 @@ function openAdminEdit(m) {
 }
 $("adminEditCancel").addEventListener("click", () => $("adminEditModal").classList.add("hidden"));
 
+async function loadAdminMails() {
+  const box = $("adminMailList");
+  if (!box) return;
+  try {
+    const res = await api("/api/admin/mails");
+    if (!res.mails || res.mails.length === 0) {
+      box.innerHTML = `<p class="hint">尚無已發送郵件紀錄。</p>`;
+      return;
+    }
+    box.innerHTML = `
+      <h4 style="margin:8px 0;">已發送郵件紀錄</h4>
+      <table class="table">
+        <thead><tr><th>ID</th><th>對象</th><th>標題</th><th>獎勵</th><th>期限</th><th>狀態</th><th>操作</th></tr></thead>
+        <tbody>
+          ${res.mails.map(m => `
+            <tr>
+              <td>#${m.id}</td>
+              <td>${m.is_permanent ? "常駐(ALL)" : m.target_uid}</td>
+              <td>${m.title}</td>
+              <td>+${m.reward_currency} / +${m.reward_special}</td>
+              <td>${m.expires_at || "永久"}</td>
+              <td>${m.is_active ? "<span style='color:#4ade80'>發送中</span>" : "<span style='color:#94a3b8'>已終止</span>"}</td>
+              <td>${m.is_active ? `<button class="btn sm danger stop-mail-btn" data-id="${m.id}">終止發送</button>` : "-"}</td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>
+    `;
+    box.querySelectorAll(".stop-mail-btn").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        if (!confirm(`確定終止郵件 #${btn.dataset.id} 的發送？後續新玩家將不會再收到此郵件。`)) return;
+        try {
+          const r = await api(`/api/admin/mails/${btn.dataset.id}/stop`, { method: "POST" });
+          showToast(r.message);
+          loadAdminMails();
+        } catch (err) { showToast(err.message, true); }
+      });
+    });
+  } catch (err) { /* ignore if not admin */ }
+}
+
 if ($("adminMailForm")) {
   $("adminMailForm").addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -236,11 +278,14 @@ if ($("adminMailForm")) {
           body: $("mailBody").value.trim(),
           reward_currency: parseInt($("mailRewardCurrency").value, 10) || 0,
           reward_special: parseInt($("mailRewardSpecial").value, 10) || 0,
+          is_permanent: $("mailIsPermanent") ? $("mailIsPermanent").checked : false,
+          expires_at: $("mailExpiresAt") ? $("mailExpiresAt").value.trim() : "",
         }),
       });
       showToast(res.message);
       $("mailTitle").value = "";
       $("mailBody").value = "";
+      loadAdminMails();
     } catch (err) { showToast(err.message, true); }
   });
 }
@@ -295,25 +340,42 @@ function renderCards() {
   const pack = $("cardPackFilter").value;
   const cat = $("cardCatFilter").value;
   const list = allCards.filter((c) => {
-    if (pack && c.packName !== pack) return false;
+    const cid = c.cardId || c.id || "";
+    const cname = c.cardName || c.name || "";
+    const cpack = c.packName || c.pack || "";
+    const ctags = Array.isArray(c.tags) ? c.tags : [];
+    if (pack && cpack !== pack) return false;
     if (cat && c.category !== cat) return false;
     if (kw) {
-      const hay = `${c.cardId} ${c.cardName} ${c.tags.join(" ")} ${c.description}`.toLowerCase();
+      const hay = `${cid} ${cname} ${ctags.join(" ")} ${c.description || ""}`.toLowerCase();
       if (!hay.includes(kw)) return false;
     }
     return true;
   });
   $("cardCountLabel").textContent = `顯示 ${list.length} / ${allCards.length} 張卡片`;
   const grid = $("cardsGrid");
-  grid.innerHTML = list.map((c) => `
+  grid.innerHTML = list.map((c) => {
+    const cid = c.cardId || c.id || "";
+    const cname = c.cardName || c.name || "";
+    const cpack = c.packName || c.pack || "";
+    const ctags = Array.isArray(c.tags) ? c.tags : [];
+    const atk = c.atk ?? c.attack ?? 0;
+    const hp = c.hp ?? 0;
+    const isUnit = c.category === "MainCharacter" || c.category === "Vanguard" || c.category === "TacticalCharacter";
+    const imgHtml = c.image_url
+      ? `<img src="${c.image_url}" alt="${cname}" loading="lazy" style="width:100%;height:180px;object-fit:cover;border-radius:6px;margin-bottom:8px;" />`
+      : `<div style="width:100%;height:180px;border-radius:6px;margin-bottom:8px;background:#0f172a;border:1px dashed #334155;"></div>`;
+    return `
     <div class="tcg-card">
-      <div class="tcg-card-top"><span>${c.cardId}</span><span>${c.category}</span></div>
-      <div class="tcg-card-name">${c.cardName}</div>
-      <div class="tcg-card-stats">Cost ${c.cost}${c.atk || c.hp ? ` ｜ ATK ${c.atk} / HP ${c.hp}` : ""}</div>
-      <div class="hint">${c.packName} ${c.tags.length ? "｜ " + c.tags.join(" / ") : ""}</div>
+      ${imgHtml}
+      <div class="tcg-card-top"><span>${cid}</span><span>${c.category}</span></div>
+      <div class="tcg-card-name">${cname}</div>
+      <div class="tcg-card-stats">Cost ${c.cost}${isUnit && (atk || hp) ? ` ｜ ATK ${atk} / HP ${hp}` : ""}</div>
+      <div class="hint" style="color:#4ade80;">${ctags.length ? ctags.map(t => `[${t}]`).join(" ") : ""} <span style="color:#94a3b8;">${cpack}</span></div>
       <div class="tcg-card-desc">${c.description || "無效果說明"}</div>
     </div>
-  `).join("");
+  `;
+  }).join("");
 }
 $("cardSearch").addEventListener("input", renderCards);
 $("cardPackFilter").addEventListener("change", renderCards);

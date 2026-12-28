@@ -1167,48 +1167,91 @@ class SendMailRequest(BaseModel):
     body: str
     reward_currency: int = 0
     reward_special: int = 0
+    is_permanent: bool = False
+    expires_at: str = ""
 
 
 @app.post("/api/admin/mails/send")
 def admin_send_mail(req: SendMailRequest, authorization: Optional[str] = Header(default=None)):
     require_admin(authorization)
-    target = (req.target_uid or "ALL").strip() or "ALL"
+    target = "ALL" if req.is_permanent else ((req.target_uid or "ALL").strip() or "ALL")
     title = req.title.strip()
     body = req.body.strip()
     if not title or not body:
         raise HTTPException(status_code=400, detail="信件標題與內容不可為空。")
     rc = max(0, int(req.reward_currency or 0))
     rs = max(0, int(req.reward_special or 0))
+    exp = (req.expires_at or "").strip()
     now = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
     conn = get_conn()
     conn.execute(
         """
-        INSERT INTO player_mails (target_uid, title, body, reward_currency, reward_special, created_at)
-        VALUES (?, ?, ?, ?, ?, ?)
+        INSERT INTO player_mails (target_uid, title, body, reward_currency, reward_special, is_permanent, is_active, expires_at, created_at)
+        VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?)
         """,
-        (target, title, body, rc, rs, now),
+        (target, title, body, rc, rs, 1 if req.is_permanent else 0, exp, now),
     )
     conn.commit()
     conn.close()
-    return {"message": f"已發送郵件給 {target}（一般貨幣 +{rc} / 特殊貨幣 +{rs}）"}
+    mode_lbl = "常駐郵件(含後續新玩家)" if req.is_permanent else f"對象 {target}"
+    exp_lbl = f"｜期限 {exp}" if exp else "｜無期限"
+    return {"message": f"已發送郵件（{mode_lbl}{exp_lbl}，一般貨幣 +{rc} / 特殊貨幣 +{rs}）"}
+
+
+@app.get("/api/admin/mails")
+def admin_list_mails(authorization: Optional[str] = Header(default=None)):
+    require_admin(authorization)
+    conn = get_conn()
+    rows = conn.execute("SELECT * FROM player_mails ORDER BY id DESC LIMIT 50").fetchall()
+    conn.close()
+    return {
+        "mails": [
+            {
+                "id": r["id"],
+                "target_uid": r["target_uid"],
+                "title": r["title"],
+                "body": r["body"],
+                "reward_currency": r["reward_currency"],
+                "reward_special": r["reward_special"],
+                "is_permanent": bool(r["is_permanent"]),
+                "is_active": bool(r["is_active"]),
+                "expires_at": r["expires_at"] or "",
+                "created_at": r["created_at"],
+            }
+            for r in rows
+        ]
+    }
+
+
+@app.post("/api/admin/mails/{mail_id}/stop")
+def admin_stop_mail(mail_id: int, authorization: Optional[str] = Header(default=None)):
+    require_admin(authorization)
+    conn = get_conn()
+    conn.execute("UPDATE player_mails SET is_active = 0 WHERE id = ?", (mail_id,))
+    conn.commit()
+    conn.close()
+    return {"message": f"已終止郵件 #{mail_id} 的發送，後續玩家將不會再收到此郵件。"}
 
 
 @app.get("/api/mails/me")
 def get_my_mails(authorization: Optional[str] = Header(default=None)):
     member = get_current_member(authorization)
+    today = datetime.date.today().isoformat()
     conn = get_conn()
     rows = conn.execute(
         """
-        SELECT m.id, m.target_uid, m.title, m.body, m.reward_currency, m.reward_special, m.created_at,
+        SELECT m.id, m.target_uid, m.title, m.body, m.reward_currency, m.reward_special, m.expires_at, m.created_at,
                CASE WHEN c.id IS NOT NULL THEN 1 ELSE 0 END AS claimed
         FROM player_mails m
         LEFT JOIN player_mail_claims c ON c.mail_id = m.id AND c.member_id = ?
-        WHERE m.target_uid = ? OR UPPER(m.target_uid) = 'ALL'
+        WHERE (m.target_uid = ? OR UPPER(m.target_uid) = 'ALL')
+          AND m.is_active = 1
+          AND (m.expires_at = '' OR m.expires_at >= ?)
         ORDER BY m.id DESC
         LIMIT 30
         """,
-        (member["id"], member["uid"]),
+        (member["id"], member["uid"], today),
     ).fetchall()
     conn.close()
     mails = [
@@ -1218,6 +1261,7 @@ def get_my_mails(authorization: Optional[str] = Header(default=None)):
             "body": r["body"],
             "reward_currency": r["reward_currency"],
             "reward_special": r["reward_special"],
+            "expires_at": r["expires_at"] or "",
             "claimed": bool(r["claimed"]),
             "created_at": r["created_at"],
         }
@@ -1230,15 +1274,19 @@ def get_my_mails(authorization: Optional[str] = Header(default=None)):
 @app.post("/api/mails/claim_all")
 def claim_all_mails(authorization: Optional[str] = Header(default=None)):
     member = get_current_member(authorization)
+    today = datetime.date.today().isoformat()
     conn = get_conn()
     rows = conn.execute(
         """
         SELECT m.id, m.reward_currency, m.reward_special
         FROM player_mails m
         LEFT JOIN player_mail_claims c ON c.mail_id = m.id AND c.member_id = ?
-        WHERE (m.target_uid = ? OR UPPER(m.target_uid) = 'ALL') AND c.id IS NULL
+        WHERE (m.target_uid = ? OR UPPER(m.target_uid) = 'ALL')
+          AND m.is_active = 1
+          AND (m.expires_at = '' OR m.expires_at >= ?)
+          AND c.id IS NULL
         """,
-        (member["id"], member["uid"]),
+        (member["id"], member["uid"], today),
     ).fetchall()
 
     gained_c = 0

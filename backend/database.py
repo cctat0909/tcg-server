@@ -204,10 +204,21 @@ def init_db() -> None:
             body TEXT NOT NULL,
             reward_currency INTEGER NOT NULL DEFAULT 0,
             reward_special INTEGER NOT NULL DEFAULT 0,
+            is_permanent INTEGER NOT NULL DEFAULT 0,
+            is_active INTEGER NOT NULL DEFAULT 1,
+            expires_at TEXT NOT NULL DEFAULT '',
             created_at TEXT NOT NULL
         )
         """
     )
+
+    mail_cols = [r["name"] for r in cur.execute("PRAGMA table_info(player_mails)").fetchall()]
+    if "is_permanent" not in mail_cols:
+        cur.execute("ALTER TABLE player_mails ADD COLUMN is_permanent INTEGER NOT NULL DEFAULT 0")
+    if "is_active" not in mail_cols:
+        cur.execute("ALTER TABLE player_mails ADD COLUMN is_active INTEGER NOT NULL DEFAULT 1")
+    if "expires_at" not in mail_cols:
+        cur.execute("ALTER TABLE player_mails ADD COLUMN expires_at TEXT NOT NULL DEFAULT ''")
 
     cur.execute(
         """

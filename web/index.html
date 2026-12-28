@@ -13,7 +13,9 @@
       <button class="tab-btn active" data-tab="member">會員中心 / 戰績</button>
       <button class="tab-btn" data-tab="google">Google 綁定</button>
       <button class="tab-btn" data-tab="cards">卡片圖鑑 (160)</button>
+      <button class="tab-btn" data-tab="ai">AI 訓練成果</button>
       <button class="tab-btn" data-tab="admin" id="navAdminBtn">管理者後台</button>
+      <a class="btn primary sm" href="https://github.com/cctat0909/tcg-releases/releases/latest" target="_blank" rel="noopener" style="text-decoration:none;margin-left:8px;">⬇ 下載遊戲 (GitHub)</a>
     </nav>
     <div class="nav-user" id="navUserArea">尚未登入</div>
   </header>
@@ -179,17 +181,45 @@
 
       <!-- 管理者發送系統郵件 -->
       <div class="card" style="margin-top: 16px;">
-        <h3>發送系統郵件給玩家</h3>
+        <h3>發送系統郵件給玩家（支援常駐與期限）</h3>
         <form id="adminMailForm" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
           <label>收件人 UID（填 ALL 為全體發送）<input type="text" id="mailTargetUid" value="ALL" required /></label>
           <label>信件標題<input type="text" id="mailTitle" placeholder="例如：測試獎勵發放" required /></label>
           <label style="grid-column:1 / -1;">信件內容<input type="text" id="mailBody" placeholder="感謝參與測試！請領取獎勵。" required /></label>
           <label>附贈一般貨幣<input type="number" id="mailRewardCurrency" value="500" min="0" /></label>
           <label>附贈特殊貨幣<input type="number" id="mailRewardSpecial" value="100" min="0" /></label>
+          <label>領取期限（選填，格式 YYYY-MM-DD，留空為永久）<input type="text" id="mailExpiresAt" placeholder="例如：2027-01-31" /></label>
+          <label style="display:flex;align-items:center;gap:8px;padding-top:20px;">
+            <input type="checkbox" id="mailIsPermanent" style="width:auto;" />
+            常駐郵件（後續新加入的玩家也拿得到）
+          </label>
           <div style="grid-column:1 / -1;">
             <button type="submit" class="btn primary">發送郵件</button>
           </div>
         </form>
+        <div id="adminMailList" style="margin-top:14px;"></div>
+      </div>
+    </section>
+
+    <!-- 分頁 5：AI 訓練成果（文字資訊） -->
+    <section id="tab-ai" class="tab-panel">
+      <div class="card">
+        <h2>🤖 AI 訓練與平衡分析成果</h2>
+        <p class="hint">本專案獨立建置了 <b>.NET 8 無頭對戰模擬器</b> 與 <b>PyTorch Hybrid Card-Embedding Masked PPO</b> 強化學習訓練套件，用於全自動 160 張卡片平衡壓測與智慧對手訓練。</p>
+        <div class="stats-bar" style="margin:14px 0;">
+          <div class="stat-box"><span>無頭模擬速度</span><strong>3,998 場/秒</strong></div>
+          <div class="stat-box"><span>核心卡池規模</span><strong>160 張官方卡</strong></div>
+          <div class="stat-box"><span>神經網路架構</span><strong>256 維盤面 + 24 格 Card Embedding</strong></div>
+          <div class="stat-box"><span>實戰 AI 策略</span><strong>TacticalAiAgent + 4 大主題強牌組</strong></div>
+        </div>
+        <div style="line-height:1.8;">
+          <h3>1. 高速無頭自我對弈（.NET 8 Headless Simulator）</h3>
+          <p>直接連結純 C# <code>Tcg.Core</code> 規則引擎，於 8 核心 CPU 上達成每秒近 4,000 場完整對局模擬，自動產出先後攻勝率曲線、卡片使用率排行與效果發動次數統計報表，作為新卡包數值平衡依據。</p>
+          <h3>2. 深度強化學習（PyTorch Masked PPO）</h3>
+          <p>採用動作遮罩（Action Masking）與卡片向量嵌入（Card Embedding），支援自訂獎勵權重（傷害／承傷懲罰／勝敗）與斷點續訓（Resume），訓練完成後可一鍵匯出二進位權重檔（<code>ppo_weights.bytes</code>）直接部署至 Unity 遊戲端。</p>
+          <h3>3. 遊戲內實戰 AI 表現</h3>
+          <p>目前遊戲內建 <b>TacticalAiAgent</b> 搭配【獵龍人】、【零號戰線】、【陰陽師／四鬼】、【星界／基礎】四套高連攜主題強牌組，具備自動算斬殺、主題連攜能力發動與合理費用曲線部署能力。</p>
+        </div>
       </div>
     </section>
   </main>
